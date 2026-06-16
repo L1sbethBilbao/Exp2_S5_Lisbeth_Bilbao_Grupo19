@@ -1,0 +1,1592 @@
+﻿{
+    "info":  {
+                 "_postman_id":  "minimarket-evidencia-2026",
+                 "name":  "MiniMarket Plus - Evidencia Entrega Semana 4",
+                 "description":  "Coleccion evidencia Semana 3 + 4 — seguridad y pruebas unitarias.\n\nUsuarios demo:\n- cliente1 / cliente123\n- empleado1 / empleado123\n- gerente1 / gerente123\n\nRequisito: aplicacion en http://localhost:8080\n\nBLOQUE A: Core RBAC/JWT\nBLOQUE B-Auth: Refresh tokens\nBLOQUE B: GAP 005-012\nBLOQUE C: Anti brute force (AL FINAL)\nBLOQUE D: XSS / SQLi / CSRF\nBLOQUE V: Validaciones DTO → 400\nBLOQUE E: Ventas Semana 4 (stock, total, reglas)",
+                 "schema":  "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+             },
+    "variable":  [
+                     {
+                         "key":  "baseUrl",
+                         "value":  "http://localhost:8080"
+                     },
+                     {
+                         "key":  "tokenCliente",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "refreshTokenCliente",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "tokenEmpleado",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "tokenGerente",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "categoriaId",
+                         "value":  "1"
+                     },
+                     {
+                         "key":  "productoId",
+                         "value":  "1"
+                     },
+                     {
+                         "key":  "productoDeleteId",
+                         "value":  "1"
+                     },
+                     {
+                         "key":  "clienteId",
+                         "value":  "1"
+                     },
+                     {
+                         "key":  "ventaId",
+                         "value":  "1"
+                     },
+                     {
+                         "key":  "catSuffix",
+                         "value":  "1"
+                     },
+                     {
+                         "key":  "bruteTestUser",
+                         "value":  "cliente_brute_test"
+                     },
+                     {
+                         "key":  "mfaSecret",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "productoXssId",
+                         "value":  "1"
+                     },
+                     {
+                         "key":  "empleadoId",
+                         "value":  "2"
+                     },
+                     {
+                         "key":  "productoPrecio",
+                         "value":  "1890"
+                     },
+                     {
+                         "key":  "productoStock",
+                         "value":  "120"
+                     }
+                 ],
+    "item":  [
+                 {
+                     "name":  "BLOQUE A - Core RBAC/JWT (21/21)",
+                     "description":  "Pruebas core alineadas con test-secuencial.ps1.\nCaptura obligatoria: runner completo verde.\nNOTA Semana 3: GET /api/productos sin token es PUBLICO (200).",
+                     "item":  [
+                                  {
+                                      "name":  "A01 - Public - Hola (200)",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{baseUrl}}/public/hola"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 200\u0027, function () { pm.response.to.have.status(200); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "A02 - Sin token - Listar productos PUBLICO (200)",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{baseUrl}}/api/productos"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 200 catalogo publico\u0027, function () { pm.response.to.have.status(200); });",
+                                                                                    "pm.test(\u0027Lista de productos\u0027, function () { pm.expect(pm.response.json()).to.be.an(\u0027array\u0027); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "A03 - Registro nuevo cliente (201)",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"username\": \"nuevo_cliente_evidencia\",\n  \"password\": \"test1234\",\n  \"nombre\": \"Cliente\",\n  \"apellido\": \"Nuevo\",\n  \"email\": \"nuevo_cliente_evidencia@minimarket.cl\",\n  \"direccion\": \"Av. Principal 100\"\n}"
+                                                               },
+                                                      "url":  "{{baseUrl}}/api/auth/register"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 201 o 409\u0027, function () { pm.expect(pm.response.code).to.be.oneOf([201, 409]); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "A04 - Login CLIENTE (200) [IMG-07]",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"username\": \"cliente1\",\n  \"password\": \"cliente123\"\n}"
+                                                               },
+                                                      "url":  "{{baseUrl}}/api/auth/login"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 200\u0027, function () { pm.response.to.have.status(200); });",
+                                                                                    "pm.test(\u0027Token presente\u0027, function () { var j=pm.response.json(); pm.expect(j.accessToken || j.token).to.be.a(\u0027string\u0027); });",
+                                                                                    "var j=pm.response.json(); pm.collectionVariables.set(\u0027tokenCliente\u0027, j.accessToken || j.token);",
+                                                                                    "if (j.refreshToken) { pm.collectionVariables.set(\u0027refreshTokenCliente\u0027, j.refreshToken); }"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "A05 - CLIENTE - Listar productos (200)",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{tokenCliente}}"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{baseUrl}}/api/productos"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 200\u0027, function () { pm.response.to.have.status(200); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "A06 - CLIENTE - Crear producto (403) [IMG-05]",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{tokenCliente}}"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"nombre\": \"Prohibido\",\n  \"precio\": 100,\n  \"stock\": 1,\n  \"descripcion\": \"Intento cliente\",\n  \"categoria\": { \"id\": 1 }\n}"
+                                                               },
+                                                      "url":  "{{baseUrl}}/api/productos"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 403\u0027, function () { pm.response.to.have.status(403); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "A07 - CLIENTE - Inventario (403) [IMG-06]",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{tokenCliente}}"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{baseUrl}}/api/inventario"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 403\u0027, function () { pm.response.to.have.status(403); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "A08 - Login EMPLEADO (200)",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"username\": \"empleado1\",\n  \"password\": \"empleado123\"\n}"
+                                                               },
+                                                      "url":  "{{baseUrl}}/api/auth/login"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 200\u0027, function () { pm.response.to.have.status(200); });",
+                                                                                    "var j=pm.response.json(); pm.collectionVariables.set(\u0027tokenEmpleado\u0027, j.accessToken || j.token);"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "A09 - EMPLEADO - Crear categoria (200)",
+                                      "event":  [
+                                                    {
+                                                        "listen":  "prerequest",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.collectionVariables.set(\u0027catSuffix\u0027, Date.now());"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    },
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 200\u0027, function () { pm.response.to.have.status(200); });",
+                                                                                    "pm.collectionVariables.set(\u0027categoriaId\u0027, pm.response.json().id);"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{tokenEmpleado}}"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"nombre\": \"CatEvidencia{{catSuffix}}\"\n}"
+                                                               },
+                                                      "url":  "{{baseUrl}}/api/categorias"
+                                                  }
+                                  },
+                                  {
+                                      "name":  "A10 - EMPLEADO - Crear producto (200)",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{tokenEmpleado}}"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"nombre\": \"Agua Evidencia\",\n  \"precio\": 500,\n  \"stock\": 50,\n  \"descripcion\": \"Bebida de prueba\",\n  \"categoria\": { \"id\": {{categoriaId}} }\n}"
+                                                               },
+                                                      "url":  "{{baseUrl}}/api/productos"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 200\u0027, function () { pm.response.to.have.status(200); });",
+                                                                                    "pm.collectionVariables.set(\u0027productoId\u0027, pm.response.json().id);"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "A11 - EMPLEADO - Registrar inventario (200)",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{tokenEmpleado}}"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"producto\": { \"id\": {{productoId}} },\n  \"cantidad\": 10,\n  \"tipoMovimiento\": \"Entrada\",\n  \"fechaMovimiento\": \"2026-06-01T12:00:00.000Z\"\n}"
+                                                               },
+                                                      "url":  "{{baseUrl}}/api/inventario"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 200\u0027, function () { pm.response.to.have.status(200); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "A12 - EMPLEADO - Listar inventario (200)",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{tokenEmpleado}}"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{baseUrl}}/api/inventario"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 200\u0027, function () { pm.response.to.have.status(200); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "A13 - EMPLEADO - Eliminar producto (403)",
+                                      "request":  {
+                                                      "method":  "DELETE",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{tokenEmpleado}}"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{baseUrl}}/api/productos/{{productoId}}"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 403\u0027, function () { pm.response.to.have.status(403); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "A14 - Login GERENTE (200)",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"username\": \"gerente1\",\n  \"password\": \"gerente123\"\n}"
+                                                               },
+                                                      "url":  "{{baseUrl}}/api/auth/login"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 200\u0027, function () { pm.response.to.have.status(200); });",
+                                                                                    "var j=pm.response.json(); pm.collectionVariables.set(\u0027tokenGerente\u0027, j.accessToken || j.token);"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "A15 - GERENTE - Listar usuarios (200) [IMG-08]",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{tokenGerente}}"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{baseUrl}}/api/usuarios"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 200\u0027, function () { pm.response.to.have.status(200); });",
+                                                                                    "pm.test(\u0027Sin password en JSON\u0027, function () { pm.expect(pm.response.text()).to.not.include(\u0027\"password\"\u0027); });",
+                                                                                    "var users = pm.response.json();",
+                                                                                    "var cliente = users.find(function(u) { return u.username === \u0027cliente1\u0027; });",
+                                                                                    "if (cliente) { pm.collectionVariables.set(\u0027clienteId\u0027, cliente.id); }"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "A16 - CLIENTE - Listar usuarios (403) [IMG-09]",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{tokenCliente}}"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{baseUrl}}/api/usuarios"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 403\u0027, function () { pm.response.to.have.status(403); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "A17 - CLIENTE - Agregar al carrito (200)",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{tokenCliente}}"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"usuario\": { \"id\": {{clienteId}} },\n  \"producto\": { \"id\": {{productoId}} },\n  \"cantidad\": 2\n}"
+                                                               },
+                                                      "url":  "{{baseUrl}}/api/carrito"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 200\u0027, function () { pm.response.to.have.status(200); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "A18 - CLIENTE - Crear venta (200)",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{tokenCliente}}"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"usuario\": { \"id\": {{clienteId}} },\n  \"fecha\": \"2026-06-01T14:00:00.000Z\"\n}"
+                                                               },
+                                                      "url":  "{{baseUrl}}/api/ventas"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 200\u0027, function () { pm.response.to.have.status(200); });",
+                                                                                    "pm.collectionVariables.set(\u0027ventaId\u0027, pm.response.json().id);"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "A19 - CLIENTE - Detalle venta (200)",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{tokenCliente}}"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"venta\": { \"id\": {{ventaId}} },\n  \"producto\": { \"id\": {{productoId}} },\n  \"cantidad\": 1,\n  \"precio\": 500\n}"
+                                                               },
+                                                      "url":  "{{baseUrl}}/api/detalle-ventas"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 200\u0027, function () { pm.response.to.have.status(200); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "A20a - EMPLEADO - Crear producto para eliminar (200)",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{tokenEmpleado}}"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"nombre\": \"TempDeleteEvidencia\",\n  \"precio\": 99,\n  \"stock\": 1,\n  \"categoria\": { \"id\": {{categoriaId}} }\n}"
+                                                               },
+                                                      "url":  "{{baseUrl}}/api/productos"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 200\u0027, function () { pm.response.to.have.status(200); });",
+                                                                                    "pm.collectionVariables.set(\u0027productoDeleteId\u0027, pm.response.json().id);"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "A20b - GERENTE - Eliminar producto (204) [IMG-10]",
+                                      "request":  {
+                                                      "method":  "DELETE",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{tokenGerente}}"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{baseUrl}}/api/productos/{{productoDeleteId}}"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 204\u0027, function () { pm.response.to.have.status(204); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "A21 - Login credenciales invalidas (401) [IMG-11]",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"username\": \"cliente1\",\n  \"password\": \"wrongpassword\"\n}"
+                                                               },
+                                                      "url":  "{{baseUrl}}/api/auth/login"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 401\u0027, function () { pm.response.to.have.status(401); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  }
+                              ]
+                 },
+                 {
+                     "name":  "BLOQUE B-Auth - Refresh tokens (Semana 4)",
+                     "description":  "Flujo access + refresh token. Ejecutar despues del login A04.",
+                     "item":  [
+                                  {
+                                      "name":  "BAuth01 - Refresh token valido (200)",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"refreshToken\": \"{{refreshTokenCliente}}\"\n}"
+                                                               },
+                                                      "url":  "{{baseUrl}}/api/auth/refresh"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 200\u0027, function () { pm.response.to.have.status(200); });",
+                                                                                    "var j=pm.response.json(); pm.expect(j.accessToken).to.be.a(\u0027string\u0027);",
+                                                                                    "pm.collectionVariables.set(\u0027tokenCliente\u0027, j.accessToken);",
+                                                                                    "if (j.refreshToken) pm.collectionVariables.set(\u0027refreshTokenCliente\u0027, j.refreshToken);"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "BAuth02 - Logout revoca refresh (200)",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"refreshToken\": \"{{refreshTokenCliente}}\"\n}"
+                                                               },
+                                                      "url":  "{{baseUrl}}/api/auth/logout"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 200\u0027, function () { pm.response.to.have.status(200); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "BAuth03 - Refresh revocado (401)",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"refreshToken\": \"{{refreshTokenCliente}}\"\n}"
+                                                               },
+                                                      "url":  "{{baseUrl}}/api/auth/refresh"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 401\u0027, function () { pm.response.to.have.status(401); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  }
+                              ]
+                 },
+                 {
+                     "name":  "BLOQUE B - Roadmap profesional GAP 005-012",
+                     "description":  "Evidencia de mejoras del feedback docente (§12.2 entregable.md).\nCaptura obligatoria: IMG-12 (runner) + IMG-13 a IMG-17.\nEjecutar DESPUES del BLOQUE A (requiere tokenGerente).",
+                     "item":  [
+                                  {
+                                      "name":  "B01 - GERENTE Listar usuarios DTO sin password [IMG-13]",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{tokenGerente}}"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{baseUrl}}/api/usuarios"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 200\u0027, function () { pm.response.to.have.status(200); });",
+                                                                                    "pm.test(\u0027GAP-006: JSON sin campo password\u0027, function () { pm.expect(pm.response.text()).to.not.include(\u0027\"password\"\u0027); });",
+                                                                                    "pm.test(\u0027GAP-006: incluye username y roles\u0027, function () {",
+                                                                                    "    var u = pm.response.json()[0];",
+                                                                                    "    pm.expect(u).to.have.property(\u0027username\u0027);",
+                                                                                    "    pm.expect(u).to.have.property(\u0027roles\u0027);",
+                                                                                    "});"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "B02 - GERENTE Audit logs [IMG-14]",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{tokenGerente}}"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{baseUrl}}/api/audit-logs"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 200\u0027, function () { pm.response.to.have.status(200); });",
+                                                                                    "pm.test(\u0027GAP-007: audit logs presentes\u0027, function () { pm.expect(pm.response.json().length).to.be.at.least(1); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "B03 - GERENTE Retention run [IMG-15]",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{tokenGerente}}"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{baseUrl}}/api/admin/retention/run"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 200\u0027, function () { pm.response.to.have.status(200); });",
+                                                                                    "pm.test(\u0027GAP-012: respuesta con anonymizedCount\u0027, function () { pm.expect(pm.response.json()).to.have.property(\u0027anonymizedCount\u0027); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "B04 - Headers OWASP public/hola [IMG-16]",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{baseUrl}}/public/hola"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 200\u0027, function () { pm.response.to.have.status(200); });",
+                                                                                    "pm.test(\u0027GAP-011: Content-Security-Policy\u0027, function () { pm.response.to.have.header(\u0027Content-Security-Policy\u0027); });",
+                                                                                    "pm.test(\u0027CSP sin unsafe-inline\u0027, function () { pm.expect(pm.response.headers.get(\u0027Content-Security-Policy\u0027)).to.not.include(\u0027unsafe-inline\u0027); });",
+                                                                                    "pm.test(\u0027GAP-011: Referrer-Policy\u0027, function () { pm.response.to.have.header(\u0027Referrer-Policy\u0027); });",
+                                                                                    "pm.test(\u0027GAP-011: X-Content-Type-Options\u0027, function () { pm.response.to.have.header(\u0027X-Content-Type-Options\u0027); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "B05 - GERENTE MFA setup [IMG-17]",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{tokenGerente}}"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{baseUrl}}/api/auth/mfa/setup"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 200\u0027, function () { pm.response.to.have.status(200); });",
+                                                                                    "pm.test(\u0027GAP-010: secret y qrUri presentes\u0027, function () {",
+                                                                                    "    var json = pm.response.json();",
+                                                                                    "    pm.expect(json.secret).to.be.a(\u0027string\u0027);",
+                                                                                    "    pm.expect(json.qrUri).to.be.a(\u0027string\u0027);",
+                                                                                    "    pm.collectionVariables.set(\u0027mfaSecret\u0027, json.secret);",
+                                                                                    "});"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "B06 - Login gerente1 sin MFA activo [IMG-18]",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"username\": \"gerente1\",\n  \"password\": \"gerente123\"\n}"
+                                                               },
+                                                      "url":  "{{baseUrl}}/api/auth/login"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 200\u0027, function () { pm.response.to.have.status(200); });",
+                                                                                    "pm.test(\u0027Token directo (mfaRequired false en demo)\u0027, function () {",
+                                                                                    "    var json = pm.response.json();",
+                                                                                    "    pm.expect(json.accessToken || json.token).to.be.a(\u0027string\u0027);",
+                                                                                    "    pm.expect(json.mfaRequired || false).to.eql(false);",
+                                                                                    "});"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  }
+                              ]
+                 },
+                 {
+                     "name":  "BLOQUE D - Seguridad Semana 3 (XSS / SQL / CSRF)",
+                     "description":  "Pruebas pauta criterio 5 — documentar resultados en informe.\nRequiere tokenEmpleado del BLOQUE A (ejecutar A08 antes).",
+                     "item":  [
+                                  {
+                                      "name":  "D01 - SQL Injection en login (401)",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"username\": \"\u0027 OR \u00271\u0027=\u00271\u0027--\",\n  \"password\": \"cualquiera\"\n}"
+                                                               },
+                                                      "url":  "{{baseUrl}}/api/auth/login"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027SQLi bloqueado: Status 401\u0027, function () { pm.response.to.have.status(401); });",
+                                                                                    "pm.test(\u0027No retorna token\u0027, function () { pm.expect(pm.response.json().token).to.be.undefined; });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "D02 - XSS crear producto con script (200 sanitizado)",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{tokenEmpleado}}"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"nombre\": \"Producto XSS Test\",\n  \"precio\": 1000,\n  \"stock\": 5,\n  \"descripcion\": \"Texto \u003cscript\u003ealert(\u0027xss\u0027)\u003c/script\u003e final\",\n  \"categoria\": { \"id\": 1 }\n}"
+                                                               },
+                                                      "url":  "{{baseUrl}}/api/productos"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 200\u0027, function () { pm.response.to.have.status(200); });",
+                                                                                    "pm.test(\u0027XSS: descripcion sin script tag\u0027, function () {",
+                                                                                    "    var desc = pm.response.json().descripcion || \u0027\u0027;",
+                                                                                    "    pm.expect(desc).to.not.include(\u0027\u003cscript\u003e\u0027);",
+                                                                                    "    pm.expect(desc).to.not.include(\u0027\u003c/script\u003e\u0027);",
+                                                                                    "});",
+                                                                                    "pm.collectionVariables.set(\u0027productoXssId\u0027, pm.response.json().id);"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "D03 - XSS verificar GET producto (200 limpio)",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{baseUrl}}/api/productos/{{productoXssId}}"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 200\u0027, function () { pm.response.to.have.status(200); });",
+                                                                                    "pm.test(\u0027XSS: respuesta GET sin script\u0027, function () {",
+                                                                                    "    var desc = pm.response.json().descripcion || \u0027\u0027;",
+                                                                                    "    pm.expect(desc).to.not.include(\u0027\u003cscript\u003e\u0027);",
+                                                                                    "});"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "D04 - CSRF POST sin Bearer token (401)",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"nombre\": \"Sin auth\",\n  \"precio\": 100,\n  \"stock\": 1,\n  \"categoria\": { \"id\": 1 }\n}"
+                                                               },
+                                                      "url":  "{{baseUrl}}/api/productos"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027CSRF/API: Status 401 sin token\u0027, function () { pm.response.to.have.status(401); });",
+                                                                                    "pm.test(\u0027No es 403 CSRF\u0027, function () { pm.expect(pm.response.code).to.not.eql(403); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "D05 - Sin token inventario protegido (401)",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{baseUrl}}/api/inventario"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Recurso protegido: Status 401\u0027, function () { pm.response.to.have.status(401); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  }
+                              ]
+                 },
+                 {
+                     "name":  "BLOQUE V - Validaciones DTO (400)",
+                     "description":  "Comentario clase §7 — @Valid y anotaciones en RequestDTO.",
+                     "item":  [
+                                  {
+                                      "name":  "V01 - Producto sin nombre (400)",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{tokenEmpleado}}"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"nombre\": \"\",\n  \"precio\": 100,\n  \"stock\": 1,\n  \"categoria\": { \"id\": 1 }\n}"
+                                                               },
+                                                      "url":  "{{baseUrl}}/api/productos"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 400\u0027, function () { pm.response.to.have.status(400); });",
+                                                                                    "pm.test(\u0027Detalle validacion\u0027, function () { pm.expect(pm.response.json().detalles).to.be.an(\u0027object\u0027); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "V02 - Venta registrar sin items (400)",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{tokenEmpleado}}"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"usuarioId\": 2,\n  \"items\": []\n}"
+                                                               },
+                                                      "url":  "{{baseUrl}}/api/ventas/registrar"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 400\u0027, function () { pm.response.to.have.status(400); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "V03 - Carrito sin cantidad (400)",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{tokenCliente}}"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"usuario\": { \"id\": 1 },\n  \"producto\": { \"id\": 1 }\n}"
+                                                               },
+                                                      "url":  "{{baseUrl}}/api/carrito"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 400\u0027, function () { pm.response.to.have.status(400); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  }
+                              ]
+                 },
+                 {
+                     "name":  "BLOQUE E - Ventas Semana 4",
+                     "description":  "Reglas de negocio: stock, total calculado, validaciones. Ejecutar despues de BLOQUE A (tokens) o incluir login E00.",
+                     "item":  [
+                                  {
+                                      "name":  "E00 - Login EMPLEADO y resolver IDs",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"username\": \"empleado1\",\n  \"password\": \"empleado123\"\n}"
+                                                               },
+                                                      "url":  "{{baseUrl}}/api/auth/login"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 200\u0027, function () { pm.response.to.have.status(200); });",
+                                                                                    "var j=pm.response.json(); pm.collectionVariables.set(\u0027tokenEmpleado\u0027, j.accessToken || j.token);",
+                                                                                    "pm.sendRequest({ url: pm.collectionVariables.get(\u0027baseUrl\u0027) + \u0027/api/auth/login\u0027, method: \u0027POST\u0027, header: {\u0027Content-Type\u0027:\u0027application/json\u0027}, body: { mode: \u0027raw\u0027, raw: JSON.stringify({username:\u0027gerente1\u0027,password:\u0027gerente123\u0027}) } }, function (err, res) {",
+                                                                                    "  var tg = res.json().accessToken || res.json().token;",
+                                                                                    "  pm.sendRequest({ url: pm.collectionVariables.get(\u0027baseUrl\u0027) + \u0027/api/usuarios\u0027, method: \u0027GET\u0027, header: { Authorization: \u0027Bearer \u0027 + tg } }, function (e2, ures) {",
+                                                                                    "    var empleado = ures.json().find(function(u){ return u.username === \u0027empleado1\u0027; });",
+                                                                                    "    pm.collectionVariables.set(\u0027empleadoId\u0027, empleado.id);",
+                                                                                    "  });",
+                                                                                    "});",
+                                                                                    "pm.sendRequest({ url: pm.collectionVariables.get(\u0027baseUrl\u0027) + \u0027/api/productos/1\u0027, method: \u0027GET\u0027 }, function (e3, pres) {",
+                                                                                    "  pm.collectionVariables.set(\u0027productoId\u0027, pres.json().id);",
+                                                                                    "  pm.collectionVariables.set(\u0027productoPrecio\u0027, pres.json().precio);",
+                                                                                    "  pm.collectionVariables.set(\u0027productoStock\u0027, pres.json().stock);",
+                                                                                    "});"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "E01 - Registrar venta con stock OK (200)",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{tokenEmpleado}}"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"usuarioId\": {{empleadoId}},\n  \"items\": [\n    { \"productoId\": {{productoId}}, \"cantidad\": 1 }\n  ]\n}"
+                                                               },
+                                                      "url":  "{{baseUrl}}/api/ventas/registrar"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 200\u0027, function () { pm.response.to.have.status(200); });",
+                                                                                    "pm.test(\u0027Total calculado\u0027, function () {",
+                                                                                    "  var json = pm.response.json();",
+                                                                                    "  pm.expect(json.total).to.eql(Number(pm.collectionVariables.get(\u0027productoPrecio\u0027)));",
+                                                                                    "});"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "E02 - Venta sin stock suficiente (409)",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{tokenEmpleado}}"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"usuarioId\": {{empleadoId}},\n  \"items\": [\n    { \"productoId\": {{productoId}}, \"cantidad\": 999999 }\n  ]\n}"
+                                                               },
+                                                      "url":  "{{baseUrl}}/api/ventas/registrar"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 409 stock insuficiente\u0027, function () { pm.response.to.have.status(409); });",
+                                                                                    "pm.test(\u0027Mensaje error\u0027, function () { pm.expect(pm.response.json().error).to.include(\u0027Stock\u0027); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "E03 - Venta usuario inexistente (409)",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{tokenEmpleado}}"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"usuarioId\": 99999,\n  \"items\": [\n    { \"productoId\": {{productoId}}, \"cantidad\": 1 }\n  ]\n}"
+                                                               },
+                                                      "url":  "{{baseUrl}}/api/ventas/registrar"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 409 usuario no encontrado\u0027, function () { pm.response.to.have.status(409); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  }
+                              ]
+                 },
+                 {
+                     "name":  "BLOQUE C - Seguridad avanzada (EJECUTAR AL FINAL)",
+                     "description":  "ADVERTENCIA: bloquea cliente_brute_test por 15 min en BD.\nEjecutar AL FINAL. C00 registra el usuario de prueba primero.",
+                     "item":  [
+                                  {
+                                      "name":  "C00 - Registrar usuario para brute force (201 o 409)",
+                                      "event":  [
+                                                    {
+                                                        "listen":  "prerequest",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.collectionVariables.set(\u0027bruteTestUser\u0027, \u0027cliente_brute_\u0027 + Date.now());"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    },
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 201 o 409\u0027, function () { pm.expect(pm.response.code).to.be.oneOf([201, 409]); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"username\": \"{{bruteTestUser}}\",\n  \"password\": \"test1234\",\n  \"nombre\": \"Brute\",\n  \"apellido\": \"Test\",\n  \"email\": \"{{bruteTestUser}}@minimarket.cl\",\n  \"direccion\": \"Av. Test 1\"\n}"
+                                                               },
+                                                      "url":  "{{baseUrl}}/api/auth/register"
+                                                  }
+                                  },
+                                  {
+                                      "name":  "C01a - Brute force intento 1 (401)",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"username\": \"{{bruteTestUser}}\",\n  \"password\": \"wrong1\"\n}"
+                                                               },
+                                                      "url":  "{{baseUrl}}/api/auth/login"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 401\u0027, function () { pm.response.to.have.status(401); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "C01b - Brute force intento 2 (401)",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"username\": \"{{bruteTestUser}}\",\n  \"password\": \"wrong2\"\n}"
+                                                               },
+                                                      "url":  "{{baseUrl}}/api/auth/login"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 401\u0027, function () { pm.response.to.have.status(401); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "C01c - Brute force intento 3 (401)",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"username\": \"{{bruteTestUser}}\",\n  \"password\": \"wrong3\"\n}"
+                                                               },
+                                                      "url":  "{{baseUrl}}/api/auth/login"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 401\u0027, function () { pm.response.to.have.status(401); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "C01d - Brute force intento 4 (401)",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"username\": \"{{bruteTestUser}}\",\n  \"password\": \"wrong4\"\n}"
+                                                               },
+                                                      "url":  "{{baseUrl}}/api/auth/login"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 401\u0027, function () { pm.response.to.have.status(401); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "C01e - Brute force intento 5 (401)",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"username\": \"{{bruteTestUser}}\",\n  \"password\": \"wrong5\"\n}"
+                                                               },
+                                                      "url":  "{{baseUrl}}/api/auth/login"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 401\u0027, function () { pm.response.to.have.status(401); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "C01f - Brute force intento 6 BLOQUEADO (429)",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"username\": \"{{bruteTestUser}}\",\n  \"password\": \"wrong6\"\n}"
+                                                               },
+                                                      "url":  "{{baseUrl}}/api/auth/login"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 429 cuenta bloqueada\u0027, function () { pm.response.to.have.status(429); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  }
+                              ]
+                 }
+             ]
+}
