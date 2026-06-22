@@ -13,6 +13,7 @@ import dev.samstevens.totp.exceptions.QrGenerationException;
 import dev.samstevens.totp.qr.ZxingPngQrGenerator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -58,33 +59,38 @@ class MfaServiceTest {
     }
 
     @Test
-    void isGerenteWithMfa_usuarioNull_retornaFalse() {
+    @DisplayName("GIVEN Usuario Null WHEN Is Gerente With Mfa THEN Retorna False")
+    void givenUsuarioNull_whenIsGerenteWithMfa_thenRetornaFalse() {
         assertThat(mfaService.isGerenteWithMfa(null)).isFalse();
     }
 
     @Test
-    void isGerenteWithMfa_mfaDeshabilitado_retornaFalse() {
+    @DisplayName("GIVEN Mfa Deshabilitado WHEN Is Gerente With Mfa THEN Retorna False")
+    void givenMfaDeshabilitado_whenIsGerenteWithMfa_thenRetornaFalse() {
         gerente.setMfaEnabled(false);
 
         assertThat(mfaService.isGerenteWithMfa(gerente)).isFalse();
     }
 
     @Test
-    void isGerenteWithMfa_gerenteConMfa_retornaTrue() {
+    @DisplayName("GIVEN Gerente Con Mfa WHEN Is Gerente With Mfa THEN Retorna True")
+    void givenGerenteConMfa_whenIsGerenteWithMfa_thenRetornaTrue() {
         gerente.setMfaEnabled(true);
 
         assertThat(mfaService.isGerenteWithMfa(gerente)).isTrue();
     }
 
     @Test
-    void isGerenteWithMfa_clienteConMfa_retornaFalse() {
+    @DisplayName("GIVEN Cliente Con Mfa WHEN Is Gerente With Mfa THEN Retorna False")
+    void givenClienteConMfa_whenIsGerenteWithMfa_thenRetornaFalse() {
         cliente.setMfaEnabled(true);
 
         assertThat(mfaService.isGerenteWithMfa(cliente)).isFalse();
     }
 
     @Test
-    void setupMfa_gerente_generaSecretoYQr() {
+    @DisplayName("GIVEN Gerente WHEN Setup Mfa THEN Genera Secreto Y Qr")
+    void givenGerente_whenSetupMfa_thenGeneraSecretoYQr() {
         when(usuarioRepository.findByUsername("gerente1")).thenReturn(java.util.Optional.of(gerente));
         when(mfaProperties.getIssuer()).thenReturn("MiniMarketPlus");
         when(usuarioRepository.save(gerente)).thenReturn(gerente);
@@ -98,7 +104,8 @@ class MfaServiceTest {
     }
 
     @Test
-    void setupMfa_usuarioInexistente_lanzaExcepcion() {
+    @DisplayName("GIVEN Usuario Inexistente WHEN Setup Mfa THEN Lanza Excepcion")
+    void givenUsuarioInexistente_whenSetupMfa_thenLanzaExcepcion() {
         when(usuarioRepository.findByUsername("desconocido")).thenReturn(java.util.Optional.empty());
 
         assertThatThrownBy(() -> mfaService.setupMfa("desconocido"))
@@ -107,7 +114,8 @@ class MfaServiceTest {
     }
 
     @Test
-    void setupMfa_noGerente_lanzaExcepcion() {
+    @DisplayName("GIVEN No Gerente WHEN Setup Mfa THEN Lanza Excepcion")
+    void givenNoGerente_whenSetupMfa_thenLanzaExcepcion() {
         when(usuarioRepository.findByUsername("cliente1")).thenReturn(java.util.Optional.of(cliente));
 
         assertThatThrownBy(() -> mfaService.setupMfa("cliente1"))
@@ -116,7 +124,8 @@ class MfaServiceTest {
     }
 
     @Test
-    void confirmMfa_usuarioInexistente_lanzaExcepcion() {
+    @DisplayName("GIVEN Usuario Inexistente WHEN Confirm Mfa THEN Lanza Excepcion")
+    void givenUsuarioInexistente_whenConfirmMfa_thenLanzaExcepcion() {
         when(usuarioRepository.findByUsername("desconocido")).thenReturn(java.util.Optional.empty());
 
         assertThatThrownBy(() -> mfaService.confirmMfa("desconocido", "123456"))
@@ -125,7 +134,8 @@ class MfaServiceTest {
     }
 
     @Test
-    void confirmMfa_codigoValido_activaMfa() throws CodeGenerationException {
+    @DisplayName("GIVEN Codigo Valido WHEN Confirm Mfa THEN Activa Mfa")
+    void givenCodigoValido_whenConfirmMfa_thenActivaMfa() throws CodeGenerationException {
         String secret = "JBSWY3DPEHPK3PXP";
         gerente.setTotpSecret(secret);
         when(usuarioRepository.findByUsername("gerente1")).thenReturn(java.util.Optional.of(gerente));
@@ -141,7 +151,8 @@ class MfaServiceTest {
     }
 
     @Test
-    void confirmMfa_codigoInvalido_lanzaExcepcion() {
+    @DisplayName("GIVEN Codigo Invalido WHEN Confirm Mfa THEN Lanza Excepcion")
+    void givenCodigoInvalido_whenConfirmMfa_thenLanzaExcepcion() {
         gerente.setTotpSecret("JBSWY3DPEHPK3PXP");
         when(usuarioRepository.findByUsername("gerente1")).thenReturn(java.util.Optional.of(gerente));
 
@@ -151,7 +162,8 @@ class MfaServiceTest {
     }
 
     @Test
-    void confirmMfa_sinSecreto_lanzaExcepcion() {
+    @DisplayName("GIVEN Sin Secreto WHEN Confirm Mfa THEN Lanza Excepcion")
+    void givenSinSecreto_whenConfirmMfa_thenLanzaExcepcion() {
         when(usuarioRepository.findByUsername("gerente1")).thenReturn(java.util.Optional.of(gerente));
 
         assertThatThrownBy(() -> mfaService.confirmMfa("gerente1", "123456"))
@@ -160,12 +172,14 @@ class MfaServiceTest {
     }
 
     @Test
-    void verifyCode_sinSecreto_retornaFalse() {
+    @DisplayName("GIVEN Sin Secreto WHEN Verify Code THEN Retorna False")
+    void givenSinSecreto_whenVerifyCode_thenRetornaFalse() {
         assertThat(mfaService.verifyCode(gerente, "123456")).isFalse();
     }
 
     @Test
-    void verifyCode_codigoValido_retornaTrue() throws CodeGenerationException {
+    @DisplayName("GIVEN Codigo Valido WHEN Verify Code THEN Retorna True")
+    void givenCodigoValido_whenVerifyCode_thenRetornaTrue() throws CodeGenerationException {
         String secret = "JBSWY3DPEHPK3PXP";
         gerente.setTotpSecret(secret);
         DefaultCodeGenerator generator = new DefaultCodeGenerator();
@@ -175,14 +189,16 @@ class MfaServiceTest {
     }
 
     @Test
-    void verifyCode_codigoInvalido_retornaFalse() {
+    @DisplayName("GIVEN Codigo Invalido WHEN Verify Code THEN Retorna False")
+    void givenCodigoInvalido_whenVerifyCode_thenRetornaFalse() {
         gerente.setTotpSecret("JBSWY3DPEHPK3PXP");
 
         assertThat(mfaService.verifyCode(gerente, "000000")).isFalse();
     }
 
     @Test
-    void buildQrUri_falloGeneracion_usaFallbackOtpauth() throws QrGenerationException {
+    @DisplayName("GIVEN Fallo Generacion WHEN Build Qr Uri THEN Usa Fallback Otpauth")
+    void givenFalloGeneracion_whenBuildQrUri_thenUsaFallbackOtpauth() throws QrGenerationException {
         when(mfaProperties.getIssuer()).thenReturn("MiniMarketPlus");
 
         try (MockedConstruction<ZxingPngQrGenerator> ignored = mockConstruction(

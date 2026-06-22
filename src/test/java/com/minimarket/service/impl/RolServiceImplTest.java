@@ -4,6 +4,7 @@ import com.minimarket.entity.Rol;
 import com.minimarket.repository.RolRepository;
 import com.minimarket.security.constants.SecurityRoles;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -24,7 +25,8 @@ class RolServiceImplTest {
     private RolServiceImpl rolService;
 
     @Test
-    void findByNombre_existe_retornaRol() {
+    @DisplayName("GIVEN Existe WHEN Find By Nombre THEN Retorna Rol")
+    void givenExiste_whenFindByNombre_thenRetornaRol() {
         Rol rol = new Rol();
         rol.setNombre(SecurityRoles.CLIENTE);
         when(rolRepository.findByNombre(SecurityRoles.CLIENTE)).thenReturn(Optional.of(rol));
@@ -33,7 +35,8 @@ class RolServiceImplTest {
     }
 
     @Test
-    void findByNombre_noExiste_retornaVacio() {
+    @DisplayName("GIVEN No Existe WHEN Find By Nombre THEN Retorna Vacio")
+    void givenNoExiste_whenFindByNombre_thenRetornaVacio() {
         when(rolRepository.findByNombre("INEXISTENTE")).thenReturn(Optional.empty());
 
         assertThat(rolService.findByNombre("INEXISTENTE")).isEmpty();

@@ -6,6 +6,7 @@ import com.minimarket.entity.Categoria;
 import com.minimarket.mapper.CategoriaMapper;
 import com.minimarket.service.CategoriaService;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -33,7 +34,8 @@ class CategoriaControllerTest {
     private CategoriaController categoriaController;
 
     @Test
-    void listarCategorias_retornaListaMapeada() {
+    @DisplayName("GIVEN Default Context WHEN Listar Categorias THEN Retorna Lista Mapeada")
+    void givenDefaultContext_whenListarCategorias_thenRetornaListaMapeada() {
         List<Categoria> categorias = List.of(new Categoria());
         List<CategoriaResponseDTO> dtos = List.of(new CategoriaResponseDTO());
         when(categoriaService.findAll()).thenReturn(categorias);
@@ -43,7 +45,8 @@ class CategoriaControllerTest {
     }
 
     @Test
-    void obtenerCategoriaPorId_existe_retornaOk() {
+    @DisplayName("GIVEN Existe WHEN Obtener Categoria Por Id THEN Retorna Ok")
+    void givenExiste_whenObtenerCategoriaPorId_thenRetornaOk() {
         Categoria categoria = new Categoria();
         CategoriaResponseDTO dto = new CategoriaResponseDTO();
         when(categoriaService.findById(1L)).thenReturn(categoria);
@@ -56,7 +59,8 @@ class CategoriaControllerTest {
     }
 
     @Test
-    void obtenerCategoriaPorId_noExiste_retorna404() {
+    @DisplayName("GIVEN No Existe WHEN Obtener Categoria Por Id THEN Retorna404")
+    void givenNoExiste_whenObtenerCategoriaPorId_thenRetorna404() {
         when(categoriaService.findById(99L)).thenReturn(null);
 
         ResponseEntity<CategoriaResponseDTO> response = categoriaController.obtenerCategoriaPorId(99L);
@@ -65,7 +69,8 @@ class CategoriaControllerTest {
     }
 
     @Test
-    void guardarCategoria_retornaDto() {
+    @DisplayName("GIVEN Default Context WHEN Guardar Categoria THEN Retorna Dto")
+    void givenDefaultContext_whenGuardarCategoria_thenRetornaDto() {
         CategoriaRequestDTO request = new CategoriaRequestDTO();
         Categoria entity = new Categoria();
         Categoria saved = new Categoria();
@@ -78,7 +83,8 @@ class CategoriaControllerTest {
     }
 
     @Test
-    void actualizarCategoria_existe_retornaOk() {
+    @DisplayName("GIVEN Existe WHEN Actualizar Categoria THEN Retorna Ok")
+    void givenExiste_whenActualizarCategoria_thenRetornaOk() {
         CategoriaRequestDTO request = new CategoriaRequestDTO();
         Categoria saved = new Categoria();
         CategoriaResponseDTO dto = new CategoriaResponseDTO();
@@ -95,7 +101,8 @@ class CategoriaControllerTest {
     }
 
     @Test
-    void actualizarCategoria_noExiste_retorna404() {
+    @DisplayName("GIVEN No Existe WHEN Actualizar Categoria THEN Retorna404")
+    void givenNoExiste_whenActualizarCategoria_thenRetorna404() {
         when(categoriaService.findById(99L)).thenReturn(null);
 
         ResponseEntity<CategoriaResponseDTO> response =
@@ -105,7 +112,8 @@ class CategoriaControllerTest {
     }
 
     @Test
-    void eliminarCategoria_existe_retorna204() {
+    @DisplayName("GIVEN Existe WHEN Eliminar Categoria THEN Retorna204")
+    void givenExiste_whenEliminarCategoria_thenRetorna204() {
         when(categoriaService.findById(1L)).thenReturn(new Categoria());
 
         ResponseEntity<Void> response = categoriaController.eliminarCategoria(1L);
@@ -115,7 +123,8 @@ class CategoriaControllerTest {
     }
 
     @Test
-    void eliminarCategoria_noExiste_retorna404() {
+    @DisplayName("GIVEN No Existe WHEN Eliminar Categoria THEN Retorna404")
+    void givenNoExiste_whenEliminarCategoria_thenRetorna404() {
         when(categoriaService.findById(99L)).thenReturn(null);
 
         ResponseEntity<Void> response = categoriaController.eliminarCategoria(99L);

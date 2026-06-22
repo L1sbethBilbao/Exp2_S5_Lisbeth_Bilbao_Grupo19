@@ -5,6 +5,7 @@ import com.minimarket.security.exception.InvalidRefreshTokenException;
 import com.minimarket.security.monitor.SuspiciousActivityService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -41,7 +42,8 @@ class GlobalExceptionHandlerTest {
     private GlobalExceptionHandler handler;
 
     @Test
-    void handleValidation_retorna400ConDetalles() {
+    @DisplayName("GIVEN Default Context WHEN Handle Validation THEN Retorna400 Con Detalles")
+    void givenDefaultContext_whenHandleValidation_thenRetorna400ConDetalles() {
         MethodArgumentNotValidException ex = mock(MethodArgumentNotValidException.class);
         BindingResult bindingResult = mock(BindingResult.class);
         FieldError emailError = new FieldError("dto", "email", "email inválido");
@@ -59,7 +61,8 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
-    void handleIllegalArgument_retorna409() {
+    @DisplayName("GIVEN Default Context WHEN Handle Illegal Argument THEN Retorna409")
+    void givenDefaultContext_whenHandleIllegalArgument_thenRetorna409() {
         ResponseEntity<Map<String, String>> response =
                 handler.handleIllegalArgument(new IllegalArgumentException("conflicto"));
 
@@ -68,7 +71,8 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
-    void handleAuthentication_conServletWebRequest_registraIntentoFallido() {
+    @DisplayName("GIVEN Con Servlet Web Request WHEN Handle Authentication THEN Registra Intento Fallido")
+    void givenConServletWebRequest_whenHandleAuthentication_thenRegistraIntentoFallido() {
         MockHttpServletRequest httpRequest = new MockHttpServletRequest();
         ServletWebRequest webRequest = new ServletWebRequest(httpRequest);
         AuthenticationException ex = new AuthenticationException("fallo") {
@@ -82,7 +86,8 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
-    void handleAuthentication_sinServletWebRequest_noRegistraIntento() {
+    @DisplayName("GIVEN Sin Servlet Web Request WHEN Handle Authentication THEN No Registra Intento")
+    void givenSinServletWebRequest_whenHandleAuthentication_thenNoRegistraIntento() {
         WebRequest webRequest = mock(WebRequest.class);
 
         ResponseEntity<Map<String, String>> response = handler.handleAuthentication(
@@ -94,7 +99,8 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
-    void handleBadCredentials_conServletWebRequest_registraIntentoFallido() {
+    @DisplayName("GIVEN Con Servlet Web Request WHEN Handle Bad Credentials THEN Registra Intento Fallido")
+    void givenConServletWebRequest_whenHandleBadCredentials_thenRegistraIntentoFallido() {
         MockHttpServletRequest httpRequest = new MockHttpServletRequest();
         ServletWebRequest webRequest = new ServletWebRequest(httpRequest);
 
@@ -106,7 +112,8 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
-    void handleBadCredentials_sinServletWebRequest_noRegistraIntento() {
+    @DisplayName("GIVEN Sin Servlet Web Request WHEN Handle Bad Credentials THEN No Registra Intento")
+    void givenSinServletWebRequest_whenHandleBadCredentials_thenNoRegistraIntento() {
         ResponseEntity<Map<String, String>> response = handler.handleBadCredentials(
                 new BadCredentialsException("bad"), mock(WebRequest.class));
 
@@ -115,7 +122,8 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
-    void handleLocked_retorna429() {
+    @DisplayName("GIVEN Default Context WHEN Handle Locked THEN Retorna429")
+    void givenDefaultContext_whenHandleLocked_thenRetorna429() {
         ResponseEntity<Map<String, String>> response =
                 handler.handleLocked(new LockedException("bloqueada"));
 
@@ -125,7 +133,8 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
-    void handleAccountLocked_retorna429ConMensaje() {
+    @DisplayName("GIVEN Default Context WHEN Handle Account Locked THEN Retorna429 Con Mensaje")
+    void givenDefaultContext_whenHandleAccountLocked_thenRetorna429ConMensaje() {
         ResponseEntity<Map<String, String>> response = handler.handleAccountLocked(new AccountLockedException());
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.TOO_MANY_REQUESTS);
@@ -134,7 +143,8 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
-    void handleInvalidRefreshToken_conServletWebRequest_registraJwtInvalido() {
+    @DisplayName("GIVEN Con Servlet Web Request WHEN Handle Invalid Refresh Token THEN Registra Jwt Invalido")
+    void givenConServletWebRequest_whenHandleInvalidRefreshToken_thenRegistraJwtInvalido() {
         MockHttpServletRequest httpRequest = new MockHttpServletRequest();
         ServletWebRequest webRequest = new ServletWebRequest(httpRequest);
         InvalidRefreshTokenException ex = new InvalidRefreshTokenException("token inválido");
@@ -147,7 +157,8 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
-    void handleInvalidRefreshToken_sinServletWebRequest_noRegistraJwtInvalido() {
+    @DisplayName("GIVEN Sin Servlet Web Request WHEN Handle Invalid Refresh Token THEN No Registra Jwt Invalido")
+    void givenSinServletWebRequest_whenHandleInvalidRefreshToken_thenNoRegistraJwtInvalido() {
         InvalidRefreshTokenException ex = new InvalidRefreshTokenException("token inválido");
 
         ResponseEntity<Map<String, String>> response =
@@ -158,7 +169,8 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
-    void handleStockInsuficiente_retorna409() {
+    @DisplayName("GIVEN Default Context WHEN Handle Stock Insuficiente THEN Retorna409")
+    void givenDefaultContext_whenHandleStockInsuficiente_thenRetorna409() {
         ResponseEntity<Map<String, String>> response =
                 handler.handleStockInsuficiente(new StockInsuficienteException("sin stock"));
 
@@ -167,7 +179,8 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
-    void handleUsuarioIncompleto_retorna400() {
+    @DisplayName("GIVEN Default Context WHEN Handle Usuario Incompleto THEN Retorna400")
+    void givenDefaultContext_whenHandleUsuarioIncompleto_thenRetorna400() {
         ResponseEntity<Map<String, String>> response =
                 handler.handleUsuarioIncompleto(new UsuarioIncompletoException("perfil incompleto"));
 
@@ -176,7 +189,8 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
-    void handleDataIntegrity_retorna409() {
+    @DisplayName("GIVEN Default Context WHEN Handle Data Integrity THEN Retorna409")
+    void givenDefaultContext_whenHandleDataIntegrity_thenRetorna409() {
         ResponseEntity<Map<String, String>> response =
                 handler.handleDataIntegrity(new DataIntegrityViolationException("fk"));
 

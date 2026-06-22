@@ -4,17 +4,16 @@ import com.minimarket.dto.venta.VentaItemDTO;
 import com.minimarket.dto.venta.VentaRegistroDTO;
 import com.minimarket.entity.DetalleVenta;
 import com.minimarket.entity.Producto;
-import com.minimarket.entity.Rol;
 import com.minimarket.entity.Usuario;
 import com.minimarket.entity.Venta;
 import com.minimarket.exception.StockInsuficienteException;
 import com.minimarket.exception.UsuarioIncompletoException;
 import com.minimarket.repository.ProductoRepository;
 import com.minimarket.repository.VentaRepository;
-import com.minimarket.security.constants.SecurityRoles;
 import com.minimarket.service.UsuarioService;
-import com.minimarket.service.impl.VentaServiceImpl;
+import com.minimarket.support.TestFixtures;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -23,11 +22,11 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -51,27 +50,13 @@ class VentaServiceImplTest {
 
     @BeforeEach
     void setUp() {
-        Rol cliente = new Rol();
-        cliente.setNombre(SecurityRoles.CLIENTE);
-
-        usuario = new Usuario();
-        usuario.setId(1L);
-        usuario.setUsername("cliente1");
-        usuario.setNombre("Lisbeth");
-        usuario.setApellido("Bilbao");
-        usuario.setEmail("cliente1@minimarket.cl");
-        usuario.setDireccion("Av. Principal 100");
-        usuario.setRoles(Set.of(cliente));
-
-        producto = new Producto();
-        producto.setId(10L);
-        producto.setNombre("Arroz");
-        producto.setPrecio(1000.0);
-        producto.setStock(5);
+        usuario = TestFixtures.usuarioClienteCompleto();
+        producto = TestFixtures.productoArrozConStock(5);
     }
 
     @Test
-    void calcularTotal_sumaPreciosPorCantidad() {
+    @DisplayName("GIVEN Default Context WHEN Calcular Total THEN Suma Precios Por Cantidad")
+    void givenDefaultContext_whenCalcularTotal_thenSumaPreciosPorCantidad() {
         DetalleVenta d1 = new DetalleVenta();
         d1.setPrecio(1000.0);
         d1.setCantidad(2);
@@ -83,26 +68,24 @@ class VentaServiceImplTest {
     }
 
     @Test
-    void validarStock_productoConStockSuficiente_noLanzaExcepcion() {
+    @DisplayName("GIVEN Producto Con Stock Suficiente WHEN Validar Stock THEN No Lanza Excepcion")
+    void givenProductoConStockSuficiente_whenValidarStock_thenNoLanzaExcepcion() {
         when(productoRepository.findById(10L)).thenReturn(Optional.of(producto));
         ventaService.validarStockDisponible(10L, 3);
     }
 
     @Test
-    void validarStock_productoSinStockSuficiente_lanzaExcepcion() {
+    @DisplayName("GIVEN Producto Sin Stock Suficiente WHEN Validar Stock THEN Lanza Excepcion")
+    void givenProductoSinStockSuficiente_whenValidarStock_thenLanzaExcepcion() {
         when(productoRepository.findById(10L)).thenReturn(Optional.of(producto));
         assertThatThrownBy(() -> ventaService.validarStockDisponible(10L, 10))
                 .isInstanceOf(StockInsuficienteException.class);
     }
 
     @Test
-    void registrarVenta_conStockSuficiente_guardaVenta() {
-        VentaRegistroDTO dto = new VentaRegistroDTO();
-        dto.setUsuarioId(1L);
-        VentaItemDTO item = new VentaItemDTO();
-        item.setProductoId(10L);
-        item.setCantidad(2);
-        dto.setItems(List.of(item));
+    @DisplayName("GIVEN Con Stock Suficiente WHEN Registrar Venta THEN Guarda Venta")
+    void givenConStockSuficiente_whenRegistrarVenta_thenGuardaVenta() {
+        VentaRegistroDTO dto = TestFixtures.ventaRegistro(1L, 10L, 2);
 
         when(usuarioService.findById(1L)).thenReturn(Optional.of(usuario));
         when(productoRepository.findById(10L)).thenReturn(Optional.of(producto));
@@ -117,18 +100,32 @@ class VentaServiceImplTest {
 
         assertThat(result.getTotal()).isEqualTo(2000.0);
         assertThat(result.getUsuario()).isEqualTo(usuario);
+        assertThat(producto.getStock()).isEqualTo(3);
         verify(usuarioService).validarDatosCompletos(usuario);
         verify(usuarioService).validarPuedeRegistrarVenta(usuario);
+        verify(productoRepository).save(producto);
+        verify(ventaRepository).save(any(Venta.class));
     }
 
     @Test
-    void registrarVenta_usuarioIncompleto_lanzaExcepcion() {
-        VentaRegistroDTO dto = new VentaRegistroDTO();
-        dto.setUsuarioId(1L);
-        VentaItemDTO item = new VentaItemDTO();
-        item.setProductoId(10L);
-        item.setCantidad(1);
-        dto.setItems(List.of(item));
+    @DisplayName("GIVEN Stock Insuficiente WHEN Registrar Venta THEN No Persiste Producto")
+    void givenStockInsuficiente_whenRegistrarVenta_thenNoPersisteProducto() {
+        VentaRegistroDTO dto = TestFixtures.ventaRegistro(1L, 10L, 10);
+
+        when(usuarioService.findById(1L)).thenReturn(Optional.of(usuario));
+        when(productoRepository.findById(10L)).thenReturn(Optional.of(producto));
+
+        assertThatThrownBy(() -> ventaService.registrarVenta(dto))
+                .isInstanceOf(StockInsuficienteException.class);
+
+        verify(productoRepository, never()).save(any());
+        verify(ventaRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("GIVEN Usuario Incompleto WHEN Registrar Venta THEN Lanza Excepcion")
+    void givenUsuarioIncompleto_whenRegistrarVenta_thenLanzaExcepcion() {
+        VentaRegistroDTO dto = TestFixtures.ventaRegistro(1L, 10L, 1);
 
         when(usuarioService.findById(1L)).thenReturn(Optional.of(usuario));
         org.mockito.Mockito.doThrow(new UsuarioIncompletoException("incompleto"))
@@ -139,13 +136,15 @@ class VentaServiceImplTest {
     }
 
     @Test
-    void calcularTotal_listaVacia_retornaCero() {
+    @DisplayName("GIVEN Lista Vacia WHEN Calcular Total THEN Retorna Cero")
+    void givenListaVacia_whenCalcularTotal_thenRetornaCero() {
         assertThat(ventaService.calcularTotal(List.of())).isEqualTo(0.0);
         assertThat(ventaService.calcularTotal(null)).isEqualTo(0.0);
     }
 
     @Test
-    void save_conTotalNulo_asignaCero() {
+    @DisplayName("GIVEN Con Total Nulo WHEN Save THEN Asigna Cero")
+    void givenConTotalNulo_whenSave_thenAsignaCero() {
         Venta venta = new Venta();
         venta.setUsuario(usuario);
         when(ventaRepository.save(any(Venta.class))).thenAnswer(inv -> inv.getArgument(0));
@@ -156,7 +155,8 @@ class VentaServiceImplTest {
     }
 
     @Test
-    void findByUsuarioId_retornaVentasDelUsuario() {
+    @DisplayName("GIVEN Default Context WHEN Find By Usuario Id THEN Retorna Ventas Del Usuario")
+    void givenDefaultContext_whenFindByUsuarioId_thenRetornaVentasDelUsuario() {
         Venta v = new Venta();
         v.setId(1L);
         v.setUsuario(usuario);
@@ -166,7 +166,8 @@ class VentaServiceImplTest {
     }
 
     @Test
-    void findAll_retornaVentas() {
+    @DisplayName("GIVEN Default Context WHEN Find All THEN Retorna Ventas")
+    void givenDefaultContext_whenFindAll_thenRetornaVentas() {
         Venta venta = new Venta();
         when(ventaRepository.findAll()).thenReturn(List.of(venta));
 
@@ -174,7 +175,8 @@ class VentaServiceImplTest {
     }
 
     @Test
-    void findById_existe_retornaVenta() {
+    @DisplayName("GIVEN Existe WHEN Find By Id THEN Retorna Venta")
+    void givenExiste_whenFindById_thenRetornaVenta() {
         Venta venta = new Venta();
         when(ventaRepository.findById(1L)).thenReturn(Optional.of(venta));
 
@@ -182,23 +184,25 @@ class VentaServiceImplTest {
     }
 
     @Test
-    void findById_noExiste_retornaNull() {
+    @DisplayName("GIVEN No Existe WHEN Find By Id THEN Retorna Null")
+    void givenNoExiste_whenFindById_thenRetornaNull() {
         when(ventaRepository.findById(99L)).thenReturn(Optional.empty());
 
         assertThat(ventaService.findById(99L)).isNull();
     }
 
     @Test
-    void validarStock_productoNoExiste_lanzaExcepcion() {
+    @DisplayName("GIVEN Producto No Existe WHEN Validar Stock THEN Lanza Excepcion")
+    void givenProductoNoExiste_whenValidarStock_thenLanzaExcepcion() {
         when(productoRepository.findById(99L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> ventaService.validarStockDisponible(99L, 1))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("Producto no encontrado");
+                .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
-    void validarStock_stockNull_lanzaExcepcion() {
+    @DisplayName("GIVEN Stock Null WHEN Validar Stock THEN Lanza Excepcion")
+    void givenStockNull_whenValidarStock_thenLanzaExcepcion() {
         producto.setStock(null);
         when(productoRepository.findById(10L)).thenReturn(Optional.of(producto));
 
@@ -207,7 +211,8 @@ class VentaServiceImplTest {
     }
 
     @Test
-    void registrarVenta_usuarioNoExiste_lanzaExcepcion() {
+    @DisplayName("GIVEN Usuario No Existe WHEN Registrar Venta THEN Lanza Excepcion")
+    void givenUsuarioNoExiste_whenRegistrarVenta_thenLanzaExcepcion() {
         VentaRegistroDTO dto = new VentaRegistroDTO();
         dto.setUsuarioId(99L);
         dto.setItems(List.of(new VentaItemDTO()));
@@ -215,29 +220,24 @@ class VentaServiceImplTest {
         when(usuarioService.findById(99L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> ventaService.registrarVenta(dto))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("Usuario no encontrado");
+                .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
-    void registrarVenta_productoNoExiste_lanzaExcepcion() {
-        VentaRegistroDTO dto = new VentaRegistroDTO();
-        dto.setUsuarioId(1L);
-        VentaItemDTO item = new VentaItemDTO();
-        item.setProductoId(99L);
-        item.setCantidad(1);
-        dto.setItems(List.of(item));
+    @DisplayName("GIVEN Producto No Existe WHEN Registrar Venta THEN Lanza Excepcion")
+    void givenProductoNoExiste_whenRegistrarVenta_thenLanzaExcepcion() {
+        VentaRegistroDTO dto = TestFixtures.ventaRegistro(1L, 99L, 1);
 
         when(usuarioService.findById(1L)).thenReturn(Optional.of(usuario));
         when(productoRepository.findById(99L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> ventaService.registrarVenta(dto))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("Producto no encontrado");
+                .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
-    void save_conTotalExplicito_noSobrescribe() {
+    @DisplayName("GIVEN Con Total Explicito WHEN Save THEN No Sobrescribe")
+    void givenConTotalExplicito_whenSave_thenNoSobrescribe() {
         Venta venta = new Venta();
         venta.setUsuario(usuario);
         venta.setTotal(1500.0);
@@ -247,13 +247,9 @@ class VentaServiceImplTest {
     }
 
     @Test
-    void registrarVenta_productoDesapareceEnSegundaConsulta_lanzaExcepcion() {
-        VentaRegistroDTO dto = new VentaRegistroDTO();
-        dto.setUsuarioId(1L);
-        VentaItemDTO item = new VentaItemDTO();
-        item.setProductoId(10L);
-        item.setCantidad(1);
-        dto.setItems(List.of(item));
+    @DisplayName("GIVEN Producto Desaparece En Segunda Consulta WHEN Registrar Venta THEN Lanza Excepcion")
+    void givenProductoDesapareceEnSegundaConsulta_whenRegistrarVenta_thenLanzaExcepcion() {
+        VentaRegistroDTO dto = TestFixtures.ventaRegistro(1L, 10L, 1);
 
         when(usuarioService.findById(1L)).thenReturn(Optional.of(usuario));
         when(productoRepository.findById(10L))
@@ -261,18 +257,13 @@ class VentaServiceImplTest {
                 .thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> ventaService.registrarVenta(dto))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("Producto no encontrado");
+                .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
-    void registrarVenta_usuarioSinRolValido_lanzaExcepcion() {
-        VentaRegistroDTO dto = new VentaRegistroDTO();
-        dto.setUsuarioId(1L);
-        VentaItemDTO item = new VentaItemDTO();
-        item.setProductoId(10L);
-        item.setCantidad(1);
-        dto.setItems(List.of(item));
+    @DisplayName("GIVEN Usuario Sin Rol Valido WHEN Registrar Venta THEN Lanza Excepcion")
+    void givenUsuarioSinRolValido_whenRegistrarVenta_thenLanzaExcepcion() {
+        VentaRegistroDTO dto = TestFixtures.ventaRegistro(1L, 10L, 1);
 
         when(usuarioService.findById(1L)).thenReturn(Optional.of(usuario));
         org.mockito.Mockito.doThrow(new UsuarioIncompletoException("rol inválido"))

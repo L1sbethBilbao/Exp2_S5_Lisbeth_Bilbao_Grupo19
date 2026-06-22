@@ -6,6 +6,7 @@ import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.DisplayName;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -50,7 +51,8 @@ class JwtUtilTest {
     }
 
     @Test
-    void constructor_secretoNull_oCorto_usaClavePadded() {
+    @DisplayName("GIVEN Secreto Null O Corto WHEN Constructor THEN Usa Clave Padded")
+    void givenSecretoNullOCorto_whenConstructor_thenUsaClavePadded() {
         JwtProperties nullSecret = new JwtProperties();
         nullSecret.setSecret(null);
         nullSecret.setAccessExpiration(900_000L);
@@ -66,7 +68,8 @@ class JwtUtilTest {
     }
 
     @Test
-    void generateAccessToken_esTokenDeTipoAccess() {
+    @DisplayName("GIVEN Default Context WHEN Generate Access Token THEN Es Token De Tipo Access")
+    void givenDefaultContext_whenGenerateAccessToken_thenEsTokenDeTipoAccess() {
         String token = jwtUtil.generateAccessToken(userDetails);
 
         assertThat(jwtUtil.isAccessToken(token)).isTrue();
@@ -79,7 +82,8 @@ class JwtUtilTest {
     }
 
     @Test
-    void generateToken_username_generaAccessToken() {
+    @DisplayName("GIVEN Username WHEN Generate Token THEN Genera Access Token")
+    void givenUsername_whenGenerateToken_thenGeneraAccessToken() {
         String token = jwtUtil.generateToken("empleado1");
 
         assertThat(jwtUtil.isAccessToken(token)).isTrue();
@@ -87,14 +91,16 @@ class JwtUtilTest {
     }
 
     @Test
-    void generateToken_userDetails_delegaEnAccessToken() {
+    @DisplayName("GIVEN User Details WHEN Generate Token THEN Delega En Access Token")
+    void givenUserDetails_whenGenerateToken_thenDelegaEnAccessToken() {
         String token = jwtUtil.generateToken(userDetails);
 
         assertThat(jwtUtil.validateAccessToken(token, "cliente1")).isTrue();
     }
 
     @Test
-    void generateRefreshToken_esTokenDeTipoRefresh() {
+    @DisplayName("GIVEN Default Context WHEN Generate Refresh Token THEN Es Token De Tipo Refresh")
+    void givenDefaultContext_whenGenerateRefreshToken_thenEsTokenDeTipoRefresh() {
         String token = jwtUtil.generateRefreshToken("cliente1");
 
         assertThat(jwtUtil.isRefreshToken(token)).isTrue();
@@ -104,7 +110,8 @@ class JwtUtilTest {
     }
 
     @Test
-    void generateRefreshToken_cadaEmisionTieneJtiDistinto() {
+    @DisplayName("GIVEN Default Context WHEN Generate Refresh Token THEN Cada Emision Tiene Jti Distinto")
+    void givenDefaultContext_whenGenerateRefreshToken_thenCadaEmisionTieneJtiDistinto() {
         String token1 = jwtUtil.generateRefreshToken("cliente1");
         String token2 = jwtUtil.generateRefreshToken("cliente1");
 
@@ -112,7 +119,8 @@ class JwtUtilTest {
     }
 
     @Test
-    void generateMfaToken_esTokenDeTipoMfa() {
+    @DisplayName("GIVEN Default Context WHEN Generate Mfa Token THEN Es Token De Tipo Mfa")
+    void givenDefaultContext_whenGenerateMfaToken_thenEsTokenDeTipoMfa() {
         String token = jwtUtil.generateMfaToken("gerente1");
 
         assertThat(jwtUtil.isMfaToken(token)).isTrue();
@@ -121,7 +129,8 @@ class JwtUtilTest {
     }
 
     @Test
-    void isAccessToken_sinTipoClaim_retornaTrue() {
+    @DisplayName("GIVEN Sin Tipo Claim WHEN Is Access Token THEN Retorna True")
+    void givenSinTipoClaim_whenIsAccessToken_thenRetornaTrue() {
         Map<String, Object> claims = new HashMap<>();
         String token = ReflectionTestUtils.invokeMethod(
                 jwtUtil, "buildToken", claims, "legacy", 900_000L);
@@ -131,12 +140,14 @@ class JwtUtilTest {
     }
 
     @Test
-    void getTokenType_tokenInvalido_retornaNull() {
+    @DisplayName("GIVEN Token Invalido WHEN Get Token Type THEN Retorna Null")
+    void givenTokenInvalido_whenGetTokenType_thenRetornaNull() {
         assertThat(jwtUtil.getTokenType("token-invalido")).isNull();
     }
 
     @Test
-    void extractExpiration_retornaFecha() {
+    @DisplayName("GIVEN Default Context WHEN Extract Expiration THEN Retorna Fecha")
+    void givenDefaultContext_whenExtractExpiration_thenRetornaFecha() {
         String token = jwtUtil.generateAccessToken(userDetails);
 
         assertThat(jwtUtil.extractExpiration(token)).isAfter(new Date());
@@ -144,14 +155,16 @@ class JwtUtilTest {
     }
 
     @Test
-    void validateToken_usuarioIncorrecto_retornaFalse() {
+    @DisplayName("GIVEN Usuario Incorrecto WHEN Validate Token THEN Retorna False")
+    void givenUsuarioIncorrecto_whenValidateToken_thenRetornaFalse() {
         String token = jwtUtil.generateAccessToken(userDetails);
 
         assertThat(jwtUtil.validateToken(token, "otro")).isFalse();
     }
 
     @Test
-    void validateToken_usuarioCorrectoTokenExpirado_retornaFalse() {
+    @DisplayName("GIVEN Usuario Correcto Token Expirado WHEN Validate Token THEN Retorna False")
+    void givenUsuarioCorrectoTokenExpirado_whenValidateToken_thenRetornaFalse() {
         String token = jwtUtil.generateAccessToken(userDetails);
         JwtUtil jwtUtilSpy = spy(jwtUtil);
 
@@ -161,21 +174,24 @@ class JwtUtilTest {
     }
 
     @Test
-    void validateAccessToken_usuarioIncorrecto_retornaFalse() {
+    @DisplayName("GIVEN Usuario Incorrecto WHEN Validate Access Token THEN Retorna False")
+    void givenUsuarioIncorrecto_whenValidateAccessToken_thenRetornaFalse() {
         String token = jwtUtil.generateAccessToken(userDetails);
 
         assertThat(jwtUtil.validateAccessToken(token, "otro")).isFalse();
     }
 
     @Test
-    void validateToken_userDetails_validaUsername() {
+    @DisplayName("GIVEN User Details WHEN Validate Token THEN Valida Username")
+    void givenUserDetails_whenValidateToken_thenValidaUsername() {
         String token = jwtUtil.generateAccessToken(userDetails);
 
         assertThat(jwtUtil.validateToken(token, userDetails)).isTrue();
     }
 
     @Test
-    void validateToken_expirado_retornaFalse() {
+    @DisplayName("GIVEN Expirado WHEN Validate Token THEN Retorna False")
+    void givenExpirado_whenValidateToken_thenRetornaFalse() {
         JwtProperties expiredProps = new JwtProperties();
         expiredProps.setSecret(SECRET);
         expiredProps.setAccessExpiration(-1000L);
@@ -187,13 +203,15 @@ class JwtUtilTest {
     }
 
     @Test
-    void extractUsername_tokenInvalido_lanzaExcepcion() {
+    @DisplayName("GIVEN Token Invalido WHEN Extract Username THEN Lanza Excepcion")
+    void givenTokenInvalido_whenExtractUsername_thenLanzaExcepcion() {
         assertThatThrownBy(() -> jwtUtil.extractUsername("mal-formado"))
                 .isInstanceOf(JwtException.class);
     }
 
     @Test
-    void gettersExpiracion_retornanValoresConfigurados() {
+    @DisplayName("GIVEN Default Context WHEN Getters Expiracion THEN Retornan Valores Configurados")
+    void givenDefaultContext_whenGettersExpiracion_thenRetornanValoresConfigurados() {
         assertThat(jwtUtil.getAccessExpiration()).isEqualTo(900_000L);
         assertThat(jwtUtil.getExpiration()).isEqualTo(900_000L);
         assertThat(jwtUtil.getRefreshExpiration()).isEqualTo(604_800_000L);

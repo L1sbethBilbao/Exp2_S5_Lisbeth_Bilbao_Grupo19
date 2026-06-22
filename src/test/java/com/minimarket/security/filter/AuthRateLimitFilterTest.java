@@ -6,6 +6,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -40,7 +41,8 @@ class AuthRateLimitFilterTest {
     }
 
     @Test
-    void shouldNotFilter_rutaNoAuth_retornaTrue() {
+    @DisplayName("GIVEN Ruta No Auth WHEN Should Not Filter THEN Retorna True")
+    void givenRutaNoAuth_whenShouldNotFilter_thenRetornaTrue() {
         when(request.getRequestURI()).thenReturn("/api/productos");
 
         boolean skip = (boolean) ReflectionTestUtils.invokeMethod(filter, "shouldNotFilter", request);
@@ -49,7 +51,8 @@ class AuthRateLimitFilterTest {
     }
 
     @Test
-    void shouldNotFilter_rutaAuth_retornaFalse() {
+    @DisplayName("GIVEN Ruta Auth WHEN Should Not Filter THEN Retorna False")
+    void givenRutaAuth_whenShouldNotFilter_thenRetornaFalse() {
         when(request.getRequestURI()).thenReturn("/api/auth/login");
 
         boolean skip = (boolean) ReflectionTestUtils.invokeMethod(filter, "shouldNotFilter", request);
@@ -58,7 +61,8 @@ class AuthRateLimitFilterTest {
     }
 
     @Test
-    void bajoLimite_continuaCadena() throws Exception {
+    @DisplayName("GIVEN Default Context WHEN Bajo Limite THEN Continua Cadena")
+    void givenDefaultContext_whenBajoLimite_thenContinuaCadena() throws Exception {
         when(request.getRequestURI()).thenReturn("/api/auth/login");
         when(request.getRemoteAddr()).thenReturn("10.0.0.1");
 
@@ -68,7 +72,8 @@ class AuthRateLimitFilterTest {
     }
 
     @Test
-    void excedeLimite_retorna429() throws Exception {
+    @DisplayName("GIVEN Default Context WHEN Excede Limite THEN Retorna429")
+    void givenDefaultContext_whenExcedeLimite_thenRetorna429() throws Exception {
         when(request.getRequestURI()).thenReturn("/api/auth/login");
         when(request.getRemoteAddr()).thenReturn("10.0.0.2");
         StringWriter body = new StringWriter();
@@ -86,7 +91,8 @@ class AuthRateLimitFilterTest {
     }
 
     @Test
-    void usaXForwardedFor_comoClaveCliente() throws Exception {
+    @DisplayName("GIVEN Default Context WHEN Usa X Forwarded For THEN Como Clave Cliente")
+    void givenDefaultContext_whenUsaXForwardedFor_thenComoClaveCliente() throws Exception {
         when(request.getRequestURI()).thenReturn("/api/auth/login");
         when(request.getHeader("X-Forwarded-For")).thenReturn("192.168.1.1, 10.0.0.1");
 
@@ -97,7 +103,8 @@ class AuthRateLimitFilterTest {
     }
 
     @Test
-    void xForwardedForVacio_usaRemoteAddr() throws Exception {
+    @DisplayName("GIVEN Default Context WHEN X Forwarded For Vacio THEN Usa Remote Addr")
+    void givenDefaultContext_whenXForwardedForVacio_thenUsaRemoteAddr() throws Exception {
         when(request.getRequestURI()).thenReturn("/api/auth/login");
         when(request.getHeader("X-Forwarded-For")).thenReturn("   ");
         when(request.getRemoteAddr()).thenReturn("127.0.0.1");
@@ -109,7 +116,8 @@ class AuthRateLimitFilterTest {
     }
 
     @Test
-    void rutaNoAuth_noAplicaRateLimit() throws Exception {
+    @DisplayName("GIVEN Default Context WHEN Ruta No Auth THEN No Aplica Rate Limit")
+    void givenDefaultContext_whenRutaNoAuth_thenNoAplicaRateLimit() throws Exception {
         when(request.getRequestURI()).thenReturn("/api/usuarios");
 
         filter.doFilter(request, response, filterChain);

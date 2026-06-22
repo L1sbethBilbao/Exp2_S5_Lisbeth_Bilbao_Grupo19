@@ -1,6 +1,7 @@
 package com.minimarket.security.config;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.DisplayName;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
@@ -13,14 +14,16 @@ class SuspiciousActivityPropertiesTest {
     private SuspiciousActivityProperties suspiciousActivityProperties;
 
     @Test
-    void cargaValoresDesdeApplicationProperties() {
+    @DisplayName("GIVEN Default Context WHEN Carga Valores Desde Application Properties THEN Succeeds")
+    void givenDefaultContext_whenCargaValoresDesdeApplicationProperties_thenSucceeds() {
         assertThat(suspiciousActivityProperties.getFailedLoginThreshold()).isEqualTo(5);
         assertThat(suspiciousActivityProperties.getRequestThreshold()).isEqualTo(200);
         assertThat(suspiciousActivityProperties.getWindowMinutes()).isEqualTo(15);
     }
 
     @Test
-    void getWindowMs_convierteMinutosAMilisegundos() {
+    @DisplayName("GIVEN Default Context WHEN Get Window Ms THEN Convierte Minutos A Milisegundos")
+    void givenDefaultContext_whenGetWindowMs_thenConvierteMinutosAMilisegundos() {
         SuspiciousActivityProperties props = new SuspiciousActivityProperties();
         props.setWindowMinutes(10);
 

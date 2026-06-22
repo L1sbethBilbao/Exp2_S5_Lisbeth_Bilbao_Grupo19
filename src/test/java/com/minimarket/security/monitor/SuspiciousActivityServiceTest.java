@@ -4,6 +4,7 @@ import com.minimarket.security.config.SuspiciousActivityProperties;
 import jakarta.servlet.http.HttpServletRequest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -36,14 +37,16 @@ class SuspiciousActivityServiceTest {
     }
 
     @Test
-    void clientIp_conXForwardedFor_usaPrimeraIp() {
+    @DisplayName("GIVEN Con X Forwarded For WHEN Client Ip THEN Usa Primera Ip")
+    void givenConXForwardedFor_whenClientIp_thenUsaPrimeraIp() {
         when(request.getHeader("X-Forwarded-For")).thenReturn("192.168.1.1, 10.0.0.1");
 
         assertThat(service.clientIp(request)).isEqualTo("192.168.1.1");
     }
 
     @Test
-    void clientIp_sinXForwardedFor_usaRemoteAddr() {
+    @DisplayName("GIVEN Sin X Forwarded For WHEN Client Ip THEN Usa Remote Addr")
+    void givenSinXForwardedFor_whenClientIp_thenUsaRemoteAddr() {
         when(request.getHeader("X-Forwarded-For")).thenReturn(null);
         when(request.getRemoteAddr()).thenReturn("127.0.0.1");
 
@@ -51,7 +54,8 @@ class SuspiciousActivityServiceTest {
     }
 
     @Test
-    void clientIp_xForwardedForVacio_usaRemoteAddr() {
+    @DisplayName("GIVEN X Forwarded For Vacio WHEN Client Ip THEN Usa Remote Addr")
+    void givenXForwardedForVacio_whenClientIp_thenUsaRemoteAddr() {
         when(request.getHeader("X-Forwarded-For")).thenReturn("   ");
         when(request.getRemoteAddr()).thenReturn("127.0.0.1");
 
@@ -59,7 +63,8 @@ class SuspiciousActivityServiceTest {
     }
 
     @Test
-    void recordFailedLogin_conUsername_registraIntentos() {
+    @DisplayName("GIVEN Con Username WHEN Record Failed Login THEN Registra Intentos")
+    void givenConUsername_whenRecordFailedLogin_thenRegistraIntentos() {
         when(request.getHeader("X-Forwarded-For")).thenReturn(null);
         when(request.getRemoteAddr()).thenReturn("10.0.0.1");
 
@@ -70,7 +75,8 @@ class SuspiciousActivityServiceTest {
     }
 
     @Test
-    void recordFailedLogin_sinUsername_usaIpComoClave() {
+    @DisplayName("GIVEN Sin Username WHEN Record Failed Login THEN Usa Ip Como Clave")
+    void givenSinUsername_whenRecordFailedLogin_thenUsaIpComoClave() {
         when(request.getHeader("X-Forwarded-For")).thenReturn(null);
         when(request.getRemoteAddr()).thenReturn("10.0.0.2");
 
@@ -81,7 +87,8 @@ class SuspiciousActivityServiceTest {
     }
 
     @Test
-    void recordFailedLogin_eliminaRegistrosAntiguos() {
+    @DisplayName("GIVEN Default Context WHEN Record Failed Login THEN Elimina Registros Antiguos")
+    void givenDefaultContext_whenRecordFailedLogin_thenEliminaRegistrosAntiguos() {
         when(request.getHeader("X-Forwarded-For")).thenReturn(null);
         when(request.getRemoteAddr()).thenReturn("10.0.0.3");
 
@@ -95,7 +102,8 @@ class SuspiciousActivityServiceTest {
     }
 
     @Test
-    void recordInvalidJwt_sinExcepcion_registraMotivoGenerico() {
+    @DisplayName("GIVEN Sin Excepcion WHEN Record Invalid Jwt THEN Registra Motivo Generico")
+    void givenSinExcepcion_whenRecordInvalidJwt_thenRegistraMotivoGenerico() {
         when(request.getHeader("X-Forwarded-For")).thenReturn(null);
         when(request.getRemoteAddr()).thenReturn("127.0.0.1");
         when(request.getRequestURI()).thenReturn("/api/productos");
@@ -104,7 +112,8 @@ class SuspiciousActivityServiceTest {
     }
 
     @Test
-    void recordInvalidJwt_conExcepcion_registraMensaje() {
+    @DisplayName("GIVEN Con Excepcion WHEN Record Invalid Jwt THEN Registra Mensaje")
+    void givenConExcepcion_whenRecordInvalidJwt_thenRegistraMensaje() {
         when(request.getHeader("X-Forwarded-For")).thenReturn(null);
         when(request.getRemoteAddr()).thenReturn("127.0.0.1");
         when(request.getRequestURI()).thenReturn("/api/productos");
@@ -113,7 +122,8 @@ class SuspiciousActivityServiceTest {
     }
 
     @Test
-    void recordRequest_alcanzaUmbral_registraAltaTasa() {
+    @DisplayName("GIVEN Alcanza Umbral WHEN Record Request THEN Registra Alta Tasa")
+    void givenAlcanzaUmbral_whenRecordRequest_thenRegistraAltaTasa() {
         when(request.getHeader("X-Forwarded-For")).thenReturn(null);
         when(request.getRemoteAddr()).thenReturn("10.0.0.4");
 
@@ -125,7 +135,8 @@ class SuspiciousActivityServiceTest {
     }
 
     @Test
-    void recordRequest_cada50Peticiones_registraInfo() {
+    @DisplayName("GIVEN Cada50 Peticiones WHEN Record Request THEN Registra Info")
+    void givenCada50Peticiones_whenRecordRequest_thenRegistraInfo() {
         when(request.getHeader("X-Forwarded-For")).thenReturn(null);
         when(request.getRemoteAddr()).thenReturn("10.0.0.5");
 
@@ -137,7 +148,8 @@ class SuspiciousActivityServiceTest {
     }
 
     @Test
-    void recordRequest_eliminaRegistrosAntiguos() {
+    @DisplayName("GIVEN Default Context WHEN Record Request THEN Elimina Registros Antiguos")
+    void givenDefaultContext_whenRecordRequest_thenEliminaRegistrosAntiguos() {
         when(request.getHeader("X-Forwarded-For")).thenReturn(null);
         when(request.getRemoteAddr()).thenReturn("10.0.0.6");
 
@@ -151,7 +163,8 @@ class SuspiciousActivityServiceTest {
     }
 
     @Test
-    void recordUnauthorizedAccess_registraIntento() {
+    @DisplayName("GIVEN Default Context WHEN Record Unauthorized Access THEN Registra Intento")
+    void givenDefaultContext_whenRecordUnauthorizedAccess_thenRegistraIntento() {
         when(request.getHeader("X-Forwarded-For")).thenReturn(null);
         when(request.getRemoteAddr()).thenReturn("127.0.0.1");
         when(request.getRequestURI()).thenReturn("/api/admin");
@@ -160,7 +173,8 @@ class SuspiciousActivityServiceTest {
     }
 
     @Test
-    void recordCrudOperation_registraOperacion() {
+    @DisplayName("GIVEN Default Context WHEN Record Crud Operation THEN Registra Operacion")
+    void givenDefaultContext_whenRecordCrudOperation_thenRegistraOperacion() {
         when(request.getHeader("X-Forwarded-For")).thenReturn(null);
         when(request.getRemoteAddr()).thenReturn("127.0.0.1");
         when(request.getRequestURI()).thenReturn("/api/productos/1");

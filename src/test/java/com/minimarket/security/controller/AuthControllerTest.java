@@ -15,6 +15,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -92,7 +93,8 @@ class AuthControllerTest {
     }
 
     @Test
-    void login_exitoso_emiteTokenPair() {
+    @DisplayName("GIVEN Exitoso WHEN Login THEN Emite Token Pair")
+    void givenExitoso_whenLogin_thenEmiteTokenPair() {
         UserDetails userDetails = User.builder()
                 .username("cliente1")
                 .password("hash")
@@ -119,7 +121,8 @@ class AuthControllerTest {
     }
 
     @Test
-    void login_gerenteConMfa_retornaDesafio() {
+    @DisplayName("GIVEN Gerente Con Mfa WHEN Login THEN Retorna Desafio")
+    void givenGerenteConMfa_whenLogin_thenRetornaDesafio() {
         UserDetails userDetails = User.builder()
                 .username("gerente1")
                 .password("hash")
@@ -145,7 +148,8 @@ class AuthControllerTest {
     }
 
     @Test
-    void login_credencialesInvalidas_registraFallo() {
+    @DisplayName("GIVEN Credenciales Invalidas WHEN Login THEN Registra Fallo")
+    void givenCredencialesInvalidas_whenLogin_thenRegistraFallo() {
         when(authenticationManager.authenticate(any()))
                 .thenThrow(new BadCredentialsException("Credenciales inválidas"));
 
@@ -156,7 +160,8 @@ class AuthControllerTest {
     }
 
     @Test
-    void login_usuarioNoEncontrado_registraFallo() {
+    @DisplayName("GIVEN Usuario No Encontrado WHEN Login THEN Registra Fallo")
+    void givenUsuarioNoEncontrado_whenLogin_thenRegistraFallo() {
         UserDetails userDetails = User.builder()
                 .username("cliente1")
                 .password("hash")
@@ -174,7 +179,8 @@ class AuthControllerTest {
     }
 
     @Test
-    void register_retorna201() {
+    @DisplayName("GIVEN Default Context WHEN Register THEN Retorna201")
+    void givenDefaultContext_whenRegister_thenRetorna201() {
         RegisterRequest request = new RegisterRequest();
         TokenPairResponse tokenPair = TokenPairResponse.accessAndRefresh(
                 "access", "refresh", 900_000L, "nuevo", List.of("CLIENTE"));
@@ -187,7 +193,8 @@ class AuthControllerTest {
     }
 
     @Test
-    void refresh_exitoso_retornaTokenPair() {
+    @DisplayName("GIVEN Exitoso WHEN Refresh THEN Retorna Token Pair")
+    void givenExitoso_whenRefresh_thenRetornaTokenPair() {
         RefreshTokenRequest request = new RefreshTokenRequest();
         request.setRefreshToken("refresh-token");
         TokenPairResponse tokenPair = TokenPairResponse.accessAndRefresh(
@@ -203,7 +210,8 @@ class AuthControllerTest {
     }
 
     @Test
-    void refresh_tokenInvalido_registraActividadSospechosa() {
+    @DisplayName("GIVEN Token Invalido WHEN Refresh THEN Registra Actividad Sospechosa")
+    void givenTokenInvalido_whenRefresh_thenRegistraActividadSospechosa() {
         RefreshTokenRequest request = new RefreshTokenRequest();
         request.setRefreshToken("bad-token");
         InvalidRefreshTokenException ex = new InvalidRefreshTokenException("Token inválido");
@@ -217,7 +225,8 @@ class AuthControllerTest {
     }
 
     @Test
-    void logout_retornaMensaje() {
+    @DisplayName("GIVEN Default Context WHEN Logout THEN Retorna Mensaje")
+    void givenDefaultContext_whenLogout_thenRetornaMensaje() {
         LogoutRequest request = new LogoutRequest();
         request.setRefreshToken("refresh-token");
         when(suspiciousActivityService.clientIp(httpRequest)).thenReturn("127.0.0.1");
@@ -231,7 +240,8 @@ class AuthControllerTest {
     }
 
     @Test
-    void setupMfa_retornaConfiguracion() {
+    @DisplayName("GIVEN Default Context WHEN Setup Mfa THEN Retorna Configuracion")
+    void givenDefaultContext_whenSetupMfa_thenRetornaConfiguracion() {
         SecurityContextHolder.getContext().setAuthentication(
                 new UsernamePasswordAuthenticationToken(
                         "gerente1", "n/a", List.of(new SimpleGrantedAuthority("ROLE_GERENTE"))));
@@ -245,7 +255,8 @@ class AuthControllerTest {
     }
 
     @Test
-    void confirmMfa_retornaMensaje() {
+    @DisplayName("GIVEN Default Context WHEN Confirm Mfa THEN Retorna Mensaje")
+    void givenDefaultContext_whenConfirmMfa_thenRetornaMensaje() {
         SecurityContextHolder.getContext().setAuthentication(
                 new UsernamePasswordAuthenticationToken(
                         "gerente1", "n/a", List.of(new SimpleGrantedAuthority("ROLE_GERENTE"))));
@@ -261,7 +272,8 @@ class AuthControllerTest {
     }
 
     @Test
-    void verifyMfa_tokenNoEsMfa_lanzaExcepcion() {
+    @DisplayName("GIVEN Token No Es Mfa WHEN Verify Mfa THEN Lanza Excepcion")
+    void givenTokenNoEsMfa_whenVerifyMfa_thenLanzaExcepcion() {
         MfaVerifyRequest request = new MfaVerifyRequest();
         request.setMfaToken("bad");
         request.setCode("123456");
@@ -273,7 +285,8 @@ class AuthControllerTest {
     }
 
     @Test
-    void verifyMfa_tokenExpirado_lanzaExcepcion() {
+    @DisplayName("GIVEN Token Expirado WHEN Verify Mfa THEN Lanza Excepcion")
+    void givenTokenExpirado_whenVerifyMfa_thenLanzaExcepcion() {
         MfaVerifyRequest request = new MfaVerifyRequest();
         request.setMfaToken("mfa-token");
         request.setCode("123456");
@@ -287,7 +300,8 @@ class AuthControllerTest {
     }
 
     @Test
-    void verifyMfa_usuarioNoEncontrado_lanzaExcepcion() {
+    @DisplayName("GIVEN Usuario No Encontrado WHEN Verify Mfa THEN Lanza Excepcion")
+    void givenUsuarioNoEncontrado_whenVerifyMfa_thenLanzaExcepcion() {
         MfaVerifyRequest request = new MfaVerifyRequest();
         request.setMfaToken("mfa-token");
         request.setCode("123456");
@@ -302,7 +316,8 @@ class AuthControllerTest {
     }
 
     @Test
-    void verifyMfa_codigoInvalido_lanzaExcepcion() {
+    @DisplayName("GIVEN Codigo Invalido WHEN Verify Mfa THEN Lanza Excepcion")
+    void givenCodigoInvalido_whenVerifyMfa_thenLanzaExcepcion() {
         MfaVerifyRequest request = new MfaVerifyRequest();
         request.setMfaToken("mfa-token");
         request.setCode("000000");
@@ -323,7 +338,8 @@ class AuthControllerTest {
     }
 
     @Test
-    void verifyMfa_exitoso_emiteTokenPair() {
+    @DisplayName("GIVEN Exitoso WHEN Verify Mfa THEN Emite Token Pair")
+    void givenExitoso_whenVerifyMfa_thenEmiteTokenPair() {
         MfaVerifyRequest request = new MfaVerifyRequest();
         request.setMfaToken("mfa-token");
         request.setCode("123456");

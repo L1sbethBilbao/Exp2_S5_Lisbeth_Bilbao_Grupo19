@@ -40,7 +40,10 @@ public class CarritoController {
     @PostMapping
     @PreAuthorize(SecurityExpressions.AUTENTICADO)
     public CarritoResponseDTO agregarProductoAlCarrito(@Valid @RequestBody CarritoRequestDTO carritoDto) {
-        return carritoMapper.toResponse(carritoService.save(carritoMapper.toEntity(carritoDto)));
+        return carritoMapper.toResponse(carritoService.agregarProducto(
+                carritoDto.getUsuario().getId(),
+                carritoDto.getProducto().getId(),
+                carritoDto.getCantidad()));
     }
 
     @PutMapping("/{id}")

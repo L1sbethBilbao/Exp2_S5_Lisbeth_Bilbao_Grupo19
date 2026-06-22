@@ -3,6 +3,7 @@ package com.minimarket.security.audit;
 import com.minimarket.entity.AuditLog;
 import com.minimarket.repository.AuditLogRepository;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
@@ -22,7 +23,8 @@ class AuditServiceTest {
     private AuditService auditService;
 
     @Test
-    void log_conUsernameNull_usaAnonymous() {
+    @DisplayName("GIVEN Con Username Null WHEN Log THEN Usa Anonymous")
+    void givenConUsernameNull_whenLog_thenUsaAnonymous() {
         auditService.log(null, AuditAction.LIST, "/api/usuarios", 1L, "127.0.0.1", "JUnit", true);
 
         ArgumentCaptor<AuditLog> captor = ArgumentCaptor.forClass(AuditLog.class);
@@ -40,7 +42,8 @@ class AuditServiceTest {
     }
 
     @Test
-    void log_conDatosCompletos_guardaEntrada() {
+    @DisplayName("GIVEN Con Datos Completos WHEN Log THEN Guarda Entrada")
+    void givenConDatosCompletos_whenLog_thenGuardaEntrada() {
         auditService.log("gerente1", AuditAction.DELETE, "/api/usuarios", 9L, "10.0.0.1", "Postman", false);
 
         ArgumentCaptor<AuditLog> captor = ArgumentCaptor.forClass(AuditLog.class);

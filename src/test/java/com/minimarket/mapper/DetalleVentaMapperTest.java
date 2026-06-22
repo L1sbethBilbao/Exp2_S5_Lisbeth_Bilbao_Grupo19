@@ -7,6 +7,7 @@ import com.minimarket.entity.DetalleVenta;
 import com.minimarket.entity.Producto;
 import com.minimarket.entity.Venta;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.DisplayName;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
@@ -21,7 +22,8 @@ class DetalleVentaMapperTest {
     private DetalleVentaMapper mapper;
 
     @Test
-    void toResponse_mapeaDetalle() {
+    @DisplayName("GIVEN Default Context WHEN To Response THEN Mapea Detalle")
+    void givenDefaultContext_whenToResponse_thenMapeaDetalle() {
         Venta venta = new Venta();
         venta.setId(10L);
 
@@ -49,12 +51,14 @@ class DetalleVentaMapperTest {
     }
 
     @Test
-    void toResponse_null_retornaNull() {
+    @DisplayName("GIVEN Null WHEN To Response THEN Retorna Null")
+    void givenNull_whenToResponse_thenRetornaNull() {
         assertThat(mapper.toResponse(null)).isNull();
     }
 
     @Test
-    void toResponseList_mapeaLista() {
+    @DisplayName("GIVEN Default Context WHEN To Response List THEN Mapea Lista")
+    void givenDefaultContext_whenToResponseList_thenMapeaLista() {
         DetalleVenta detalle = new DetalleVenta();
         detalle.setId(1L);
         detalle.setCantidad(1);
@@ -64,12 +68,14 @@ class DetalleVentaMapperTest {
     }
 
     @Test
-    void toResponseList_null_retornaNull() {
+    @DisplayName("GIVEN Null WHEN To Response List THEN Retorna Null")
+    void givenNull_whenToResponseList_thenRetornaNull() {
         assertThat(mapper.toResponseList(null)).isNull();
     }
 
     @Test
-    void toEntity_mapeaDto() {
+    @DisplayName("GIVEN Default Context WHEN To Entity THEN Mapea Dto")
+    void givenDefaultContext_whenToEntity_thenMapeaDto() {
         DetalleVentaRequestDTO dto = new DetalleVentaRequestDTO();
         dto.setId(1L);
         dto.setVenta(new IdRefDTO(10L));
@@ -87,23 +93,27 @@ class DetalleVentaMapperTest {
     }
 
     @Test
-    void toEntity_null_retornaNull() {
+    @DisplayName("GIVEN Null WHEN To Entity THEN Retorna Null")
+    void givenNull_whenToEntity_thenRetornaNull() {
         assertThat(mapper.toEntity(null)).isNull();
     }
 
     @Test
-    void ventaToIdRef_null_retornaNull() {
+    @DisplayName("GIVEN Null WHEN Venta To Id Ref THEN Retorna Null")
+    void givenNull_whenVentaToIdRef_thenRetornaNull() {
         assertThat(mapper.ventaToIdRef(null)).isNull();
     }
 
     @Test
-    void idRefToVenta_refInvalido_retornaNull() {
+    @DisplayName("GIVEN Ref Invalido WHEN Id Ref To Venta THEN Retorna Null")
+    void givenRefInvalido_whenIdRefToVenta_thenRetornaNull() {
         assertThat(mapper.idRefToVenta(null)).isNull();
         assertThat(mapper.idRefToVenta(new IdRefDTO(null))).isNull();
     }
 
     @Test
-    void idRefToProducto_refInvalido_retornaNull() {
+    @DisplayName("GIVEN Ref Invalido WHEN Id Ref To Producto THEN Retorna Null")
+    void givenRefInvalido_whenIdRefToProducto_thenRetornaNull() {
         assertThat(mapper.idRefToProducto(null)).isNull();
         assertThat(mapper.idRefToProducto(new IdRefDTO(null))).isNull();
     }

@@ -7,6 +7,7 @@ import com.minimarket.repository.UsuarioRepository;
 import com.minimarket.security.exception.InvalidRefreshTokenException;
 import com.minimarket.security.util.JwtUtil;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -36,7 +37,8 @@ class RefreshTokenServiceTest {
     private RefreshTokenService refreshTokenService;
 
     @Test
-    void createRefreshToken_usuarioValido_guardaToken() {
+    @DisplayName("GIVEN Usuario Valido WHEN Create Refresh Token THEN Guarda Token")
+    void givenUsuarioValido_whenCreateRefreshToken_thenGuardaToken() {
         Usuario usuario = new Usuario();
         usuario.setUsername("cliente1");
         when(usuarioRepository.findByUsername("cliente1")).thenReturn(Optional.of(usuario));
@@ -52,7 +54,8 @@ class RefreshTokenServiceTest {
     }
 
     @Test
-    void createRefreshToken_usuarioInexistente_lanzaExcepcion() {
+    @DisplayName("GIVEN Usuario Inexistente WHEN Create Refresh Token THEN Lanza Excepcion")
+    void givenUsuarioInexistente_whenCreateRefreshToken_thenLanzaExcepcion() {
         when(usuarioRepository.findByUsername("desconocido")).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> refreshTokenService.createRefreshToken("desconocido", "token"))
@@ -61,7 +64,8 @@ class RefreshTokenServiceTest {
     }
 
     @Test
-    void verifyRefreshToken_noRegistrado_lanzaExcepcion() {
+    @DisplayName("GIVEN No Registrado WHEN Verify Refresh Token THEN Lanza Excepcion")
+    void givenNoRegistrado_whenVerifyRefreshToken_thenLanzaExcepcion() {
         when(refreshTokenRepository.findByToken("missing")).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> refreshTokenService.verifyRefreshToken("missing"))
@@ -70,7 +74,8 @@ class RefreshTokenServiceTest {
     }
 
     @Test
-    void verifyRefreshToken_revocado_lanzaExcepcion() {
+    @DisplayName("GIVEN Revocado WHEN Verify Refresh Token THEN Lanza Excepcion")
+    void givenRevocado_whenVerifyRefreshToken_thenLanzaExcepcion() {
         RefreshToken token = buildToken("abc", false);
         token.setRevoked(true);
         when(refreshTokenRepository.findByToken("abc")).thenReturn(Optional.of(token));
@@ -81,7 +86,8 @@ class RefreshTokenServiceTest {
     }
 
     @Test
-    void verifyRefreshToken_expirado_lanzaExcepcion() {
+    @DisplayName("GIVEN Expirado WHEN Verify Refresh Token THEN Lanza Excepcion")
+    void givenExpirado_whenVerifyRefreshToken_thenLanzaExcepcion() {
         RefreshToken token = buildToken("abc", false);
         token.setExpiryDate(LocalDateTime.now().minusMinutes(1));
         when(refreshTokenRepository.findByToken("abc")).thenReturn(Optional.of(token));
@@ -92,7 +98,8 @@ class RefreshTokenServiceTest {
     }
 
     @Test
-    void verifyRefreshToken_noEsRefresh_lanzaExcepcion() {
+    @DisplayName("GIVEN No Es Refresh WHEN Verify Refresh Token THEN Lanza Excepcion")
+    void givenNoEsRefresh_whenVerifyRefreshToken_thenLanzaExcepcion() {
         RefreshToken token = buildToken("abc", false);
         when(refreshTokenRepository.findByToken("abc")).thenReturn(Optional.of(token));
         when(jwtUtil.isRefreshToken("abc")).thenReturn(false);
@@ -103,7 +110,8 @@ class RefreshTokenServiceTest {
     }
 
     @Test
-    void verifyRefreshToken_jwtInvalido_lanzaExcepcion() {
+    @DisplayName("GIVEN Jwt Invalido WHEN Verify Refresh Token THEN Lanza Excepcion")
+    void givenJwtInvalido_whenVerifyRefreshToken_thenLanzaExcepcion() {
         RefreshToken token = buildToken("abc", false);
         when(refreshTokenRepository.findByToken("abc")).thenReturn(Optional.of(token));
         when(jwtUtil.isRefreshToken("abc")).thenReturn(true);
@@ -115,7 +123,8 @@ class RefreshTokenServiceTest {
     }
 
     @Test
-    void verifyRefreshToken_valido_retornaToken() {
+    @DisplayName("GIVEN Valido WHEN Verify Refresh Token THEN Retorna Token")
+    void givenValido_whenVerifyRefreshToken_thenRetornaToken() {
         RefreshToken token = buildToken("abc", false);
         when(refreshTokenRepository.findByToken("abc")).thenReturn(Optional.of(token));
         when(jwtUtil.isRefreshToken("abc")).thenReturn(true);
@@ -127,7 +136,8 @@ class RefreshTokenServiceTest {
     }
 
     @Test
-    void revokeToken_existente_marcaRevocado() {
+    @DisplayName("GIVEN Existente WHEN Revoke Token THEN Marca Revocado")
+    void givenExistente_whenRevokeToken_thenMarcaRevocado() {
         RefreshToken token = buildToken("abc", false);
         when(refreshTokenRepository.findByToken("abc")).thenReturn(Optional.of(token));
         when(refreshTokenRepository.save(token)).thenReturn(token);
@@ -139,7 +149,8 @@ class RefreshTokenServiceTest {
     }
 
     @Test
-    void revokeToken_inexistente_noHaceNada() {
+    @DisplayName("GIVEN Inexistente WHEN Revoke Token THEN No Hace Nada")
+    void givenInexistente_whenRevokeToken_thenNoHaceNada() {
         when(refreshTokenRepository.findByToken("missing")).thenReturn(Optional.empty());
 
         refreshTokenService.revokeToken("missing");
@@ -148,7 +159,8 @@ class RefreshTokenServiceTest {
     }
 
     @Test
-    void revokeAndReplace_revocaYCreaNuevoToken() {
+    @DisplayName("GIVEN Default Context WHEN Revoke And Replace THEN Revoca Y Crea Nuevo Token")
+    void givenDefaultContext_whenRevokeAndReplace_thenRevocaYCreaNuevoToken() {
         Usuario usuario = new Usuario();
         usuario.setUsername("cliente1");
         RefreshToken oldToken = buildToken("old", false);

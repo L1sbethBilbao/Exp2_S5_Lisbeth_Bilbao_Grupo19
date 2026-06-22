@@ -1,6 +1,7 @@
 package com.minimarket.security.config;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.DisplayName;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -18,7 +19,8 @@ class SecurityHeadersTest {
     private MockMvc mockMvc;
 
     @Test
-    void publicEndpoint_incluyeHeadersOwasp() throws Exception {
+    @DisplayName("GIVEN Default Context WHEN Public Endpoint THEN Incluye Headers Owasp")
+    void givenDefaultContext_whenPublicEndpoint_thenIncluyeHeadersOwasp() throws Exception {
         mockMvc.perform(get("/public/hola"))
                 .andExpect(status().isOk())
                 .andExpect(header().string("Content-Security-Policy",

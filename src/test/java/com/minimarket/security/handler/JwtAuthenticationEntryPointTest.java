@@ -2,6 +2,7 @@ package com.minimarket.security.handler;
 
 import com.minimarket.security.monitor.SuspiciousActivityService;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -23,7 +24,8 @@ class JwtAuthenticationEntryPointTest {
     private JwtAuthenticationEntryPoint entryPoint;
 
     @Test
-    void commence_responde401ConJson() throws Exception {
+    @DisplayName("GIVEN Default Context WHEN Commence THEN Responde401 Con Json")
+    void givenDefaultContext_whenCommence_thenResponde401ConJson() throws Exception {
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/productos");
         MockHttpServletResponse response = new MockHttpServletResponse();
         when(suspiciousActivityService.clientIp(request)).thenReturn("127.0.0.1");

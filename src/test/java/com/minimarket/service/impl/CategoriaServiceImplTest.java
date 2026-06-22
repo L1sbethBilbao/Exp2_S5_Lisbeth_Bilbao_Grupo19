@@ -4,6 +4,7 @@ import com.minimarket.entity.Categoria;
 import com.minimarket.repository.CategoriaRepository;
 import com.minimarket.util.InputSanitizer;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -30,7 +31,8 @@ class CategoriaServiceImplTest {
     private CategoriaServiceImpl categoriaService;
 
     @Test
-    void findAll_retornaListaSanitizada() {
+    @DisplayName("GIVEN Default Context WHEN Find All THEN Retorna Lista Sanitizada")
+    void givenDefaultContext_whenFindAll_thenRetornaListaSanitizada() {
         Categoria categoria = new Categoria();
         categoria.setNombre("Bebidas");
         when(categoriaRepository.findAll()).thenReturn(List.of(categoria));
@@ -41,7 +43,8 @@ class CategoriaServiceImplTest {
     }
 
     @Test
-    void findById_existe_retornaCategoriaSanitizada() {
+    @DisplayName("GIVEN Existe WHEN Find By Id THEN Retorna Categoria Sanitizada")
+    void givenExiste_whenFindById_thenRetornaCategoriaSanitizada() {
         Categoria categoria = new Categoria();
         categoria.setNombre("Lácteos");
         when(categoriaRepository.findById(1L)).thenReturn(Optional.of(categoria));
@@ -51,14 +54,16 @@ class CategoriaServiceImplTest {
     }
 
     @Test
-    void findById_noExiste_retornaNull() {
+    @DisplayName("GIVEN No Existe WHEN Find By Id THEN Retorna Null")
+    void givenNoExiste_whenFindById_thenRetornaNull() {
         when(categoriaRepository.findById(99L)).thenReturn(Optional.empty());
 
         assertThat(categoriaService.findById(99L)).isNull();
     }
 
     @Test
-    void save_sanitizaEntradaYSalida() {
+    @DisplayName("GIVEN Default Context WHEN Save THEN Sanitiza Entrada Y Salida")
+    void givenDefaultContext_whenSave_thenSanitizaEntradaYSalida() {
         Categoria categoria = new Categoria();
         categoria.setNombre("Snacks");
         when(categoriaRepository.save(categoria)).thenReturn(categoria);
@@ -71,7 +76,8 @@ class CategoriaServiceImplTest {
     }
 
     @Test
-    void deleteById_invocaRepositorio() {
+    @DisplayName("GIVEN Default Context WHEN Delete By Id THEN Invoca Repositorio")
+    void givenDefaultContext_whenDeleteById_thenInvocaRepositorio() {
         categoriaService.deleteById(2L);
 
         verify(categoriaRepository).deleteById(2L);

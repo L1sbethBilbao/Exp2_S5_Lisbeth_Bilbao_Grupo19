@@ -1,13 +1,15 @@
 package com.minimarket.security.retention;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.DisplayName;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 class DataRetentionPropertiesTest {
 
     @Test
-    void gettersYSetters_funcionanCorrectamente() {
+    @DisplayName("GIVEN Default Context WHEN Getters Y Setters THEN Funcionan Correctamente")
+    void givenDefaultContext_whenGettersYSetters_thenFuncionanCorrectamente() {
         DataRetentionProperties properties = new DataRetentionProperties();
 
         properties.setEnabled(false);
@@ -20,7 +22,8 @@ class DataRetentionPropertiesTest {
     }
 
     @Test
-    void valoresPorDefecto_estanConfigurados() {
+    @DisplayName("GIVEN Default Context WHEN Valores Por Defecto THEN Estan Configurados")
+    void givenDefaultContext_whenValoresPorDefecto_thenEstanConfigurados() {
         DataRetentionProperties properties = new DataRetentionProperties();
 
         assertThat(properties.isEnabled()).isTrue();

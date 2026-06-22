@@ -1,5 +1,6 @@
 package com.minimarket.service.impl;
 
+import com.minimarket.constants.BusinessErrorMessages;
 import com.minimarket.dto.usuario.UsuarioRequestDTO;
 import com.minimarket.entity.Rol;
 import com.minimarket.entity.Usuario;
@@ -94,7 +95,8 @@ public class UsuarioServiceImpl implements UsuarioService {
             Set<Rol> roles = new HashSet<>();
             for (String roleName : dto.getRoleNames()) {
                 Rol rol = rolRepository.findByNombre(roleName)
-                        .orElseThrow(() -> new IllegalArgumentException("Rol no encontrado: " + roleName));
+                        .orElseThrow(() -> new IllegalArgumentException(
+                                String.format(BusinessErrorMessages.ROL_NO_ENCONTRADO, roleName)));
                 roles.add(rol);
             }
             usuario.setRoles(roles);
@@ -116,8 +118,7 @@ public class UsuarioServiceImpl implements UsuarioService {
     @Override
     public void validarDatosCompletos(Usuario usuario) {
         if (!tieneDatosCompletos(usuario)) {
-            throw new UsuarioIncompletoException(
-                    "El usuario debe tener nombre, apellido, email y dirección completos");
+            throw new UsuarioIncompletoException(BusinessErrorMessages.USUARIO_DATOS_INCOMPLETOS);
         }
     }
 
@@ -136,7 +137,7 @@ public class UsuarioServiceImpl implements UsuarioService {
     @Override
     public void validarPuedeRegistrarVenta(Usuario usuario) {
         if (!puedeRegistrarVenta(usuario)) {
-            throw new UsuarioIncompletoException("El usuario no tiene un rol válido para registrar ventas");
+            throw new UsuarioIncompletoException(BusinessErrorMessages.USUARIO_SIN_ROL_VALIDO);
         }
     }
 

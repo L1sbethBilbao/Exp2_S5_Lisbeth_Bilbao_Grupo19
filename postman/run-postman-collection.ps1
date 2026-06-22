@@ -243,6 +243,56 @@ function Invoke-PostmanTests([object]$item, [hashtable]$resp) {
                 if ($c) { $script:vars["clienteId"] = $c.id }
             }
         }
+        if ($scriptText -match "empleado1" -and $scriptText -match "empleadoId") {
+            if ($json -is [Array]) {
+                $e = $json | Where-Object { $_.username -eq "empleado1" } | Select-Object -First 1
+                if ($e) { $script:vars["empleadoId"] = $e.id }
+            }
+        }
+        if ($scriptText -match "pm\.collectionVariables\.set\('productoStock'") {
+            if ($null -ne $json -and $null -ne $json.stock) { $script:vars["productoStock"] = $json.stock }
+            if ($null -ne $json -and $null -ne $json.id) { $script:vars["productoId"] = $json.id }
+        }
+        if ($scriptText -match "include\('Stock'\)") {
+            $err = if ($null -ne $json -and $json.error) { [string]$json.error } else { "" }
+            Add-TestResult $name "Error includes Stock" ($err -match "Stock")
+        }
+        if ($scriptText -match "include\('Producto'\)") {
+            $err = if ($null -ne $json -and $json.error) { [string]$json.error } else { "" }
+            Add-TestResult $name "Error includes Producto" ($err -match "Producto")
+        }
+        if ($scriptText -match "include\('Entrada'\)") {
+            $err = if ($null -ne $json -and $json.error) { [string]$json.error } else { "" }
+            Add-TestResult $name "Error includes Entrada" ($err -match "Entrada")
+        }
+        if ($scriptText -match "usuario\.id\)\.to\.eql") {
+            $expected = [int]$script:vars["clienteId"]
+            $actual = if ($null -ne $json -and $json.usuario) { [int]$json.usuario.id } else { -1 }
+            Add-TestResult $name "Usuario correcto en carrito" ($actual -eq $expected) "(expected $expected got $actual)"
+        }
+        if ($scriptText -match "producto\.id\)\.to\.eql" -and $scriptText -match "Producto correcto") {
+            $expected = [int]$script:vars["productoId"]
+            $actual = if ($null -ne $json -and $json.producto) { [int]$json.producto.id } else { -1 }
+            Add-TestResult $name "Producto correcto en carrito" ($actual -eq $expected) "(expected $expected got $actual)"
+        }
+        if ($scriptText -match "Producto asociado correcto") {
+            $expected = [int]$script:vars["productoId"]
+            $actual = if ($null -ne $json -and $json.producto) { [int]$json.producto.id } else { -1 }
+            Add-TestResult $name "Producto asociado correcto" ($actual -eq $expected) "(expected $expected got $actual)"
+        }
+        if ($scriptText -match "tipoMovimiento\)\.to\.eql\('Salida'\)") {
+            $tipo = if ($null -ne $json) { [string]$json.tipoMovimiento } else { "" }
+            Add-TestResult $name "Tipo movimiento Salida" ($tipo -eq "Salida")
+        }
+        if ($scriptText -match "detalles\)\.to\.have\.property\('tipoMovimiento'\)") {
+            $has = ($null -ne $json -and $null -ne $json.detalles -and $json.detalles.PSObject.Properties.Name -contains "tipoMovimiento")
+            Add-TestResult $name "Detalle validacion tipoMovimiento" $has
+        }
+        if ($scriptText -match "json\.producto\.id\)\.to\.eql") {
+            $expected = [int]$script:vars["productoId"]
+            $actual = if ($null -ne $json -and $json.producto) { [int]$json.producto.id } else { -1 }
+            Add-TestResult $name "Producto id en respuesta" ($actual -eq $expected) "(expected $expected got $actual)"
+        }
         if ($scriptText -match "pm\.collectionVariables\.set\('tokenCliente',\s*j\.accessToken\)") {
             if ($json.accessToken) { $script:vars["tokenCliente"] = $json.accessToken }
             if ($json.refreshToken) { $script:vars["refreshTokenCliente"] = $json.refreshToken }

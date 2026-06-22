@@ -6,6 +6,7 @@ import com.minimarket.entity.Producto;
 import com.minimarket.mapper.ProductoMapper;
 import com.minimarket.service.ProductoService;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -32,7 +33,8 @@ class ProductoControllerTest {
     private ProductoController productoController;
 
     @Test
-    void listarProductos_retornaListaMapeada() {
+    @DisplayName("GIVEN Default Context WHEN Listar Productos THEN Retorna Lista Mapeada")
+    void givenDefaultContext_whenListarProductos_thenRetornaListaMapeada() {
         List<Producto> productos = List.of(new Producto());
         List<ProductoResponseDTO> dtos = List.of(new ProductoResponseDTO());
         when(productoService.findAll()).thenReturn(productos);
@@ -42,7 +44,8 @@ class ProductoControllerTest {
     }
 
     @Test
-    void obtenerProductoPorId_existe_retornaOk() {
+    @DisplayName("GIVEN Existe WHEN Obtener Producto Por Id THEN Retorna Ok")
+    void givenExiste_whenObtenerProductoPorId_thenRetornaOk() {
         Producto producto = new Producto();
         ProductoResponseDTO dto = new ProductoResponseDTO();
         when(productoService.findById(1L)).thenReturn(producto);
@@ -55,7 +58,8 @@ class ProductoControllerTest {
     }
 
     @Test
-    void obtenerProductoPorId_noExiste_retorna404() {
+    @DisplayName("GIVEN No Existe WHEN Obtener Producto Por Id THEN Retorna404")
+    void givenNoExiste_whenObtenerProductoPorId_thenRetorna404() {
         when(productoService.findById(99L)).thenReturn(null);
 
         ResponseEntity<ProductoResponseDTO> response = productoController.obtenerProductoPorId(99L);
@@ -64,7 +68,8 @@ class ProductoControllerTest {
     }
 
     @Test
-    void guardarProducto_retornaDto() {
+    @DisplayName("GIVEN Default Context WHEN Guardar Producto THEN Retorna Dto")
+    void givenDefaultContext_whenGuardarProducto_thenRetornaDto() {
         ProductoRequestDTO request = new ProductoRequestDTO();
         Producto entity = new Producto();
         Producto saved = new Producto();
@@ -77,7 +82,8 @@ class ProductoControllerTest {
     }
 
     @Test
-    void actualizarProducto_existe_retornaOk() {
+    @DisplayName("GIVEN Existe WHEN Actualizar Producto THEN Retorna Ok")
+    void givenExiste_whenActualizarProducto_thenRetornaOk() {
         ProductoRequestDTO request = new ProductoRequestDTO();
         Producto existente = new Producto();
         Producto saved = new Producto();
@@ -95,7 +101,8 @@ class ProductoControllerTest {
     }
 
     @Test
-    void actualizarProducto_noExiste_retorna404() {
+    @DisplayName("GIVEN No Existe WHEN Actualizar Producto THEN Retorna404")
+    void givenNoExiste_whenActualizarProducto_thenRetorna404() {
         when(productoService.findById(99L)).thenReturn(null);
 
         ResponseEntity<ProductoResponseDTO> response =
@@ -105,7 +112,8 @@ class ProductoControllerTest {
     }
 
     @Test
-    void eliminarProducto_existe_retorna204() {
+    @DisplayName("GIVEN Existe WHEN Eliminar Producto THEN Retorna204")
+    void givenExiste_whenEliminarProducto_thenRetorna204() {
         when(productoService.findById(1L)).thenReturn(new Producto());
 
         ResponseEntity<Void> response = productoController.eliminarProducto(1L);
@@ -115,7 +123,8 @@ class ProductoControllerTest {
     }
 
     @Test
-    void eliminarProducto_noExiste_retorna404() {
+    @DisplayName("GIVEN No Existe WHEN Eliminar Producto THEN Retorna404")
+    void givenNoExiste_whenEliminarProducto_thenRetorna404() {
         when(productoService.findById(99L)).thenReturn(null);
 
         ResponseEntity<Void> response = productoController.eliminarProducto(99L);

@@ -1,12 +1,12 @@
-# Guía de pruebas secuenciales — Semana 3 + 4 MiniMarket
+# Guía de pruebas secuenciales — Semana 3 + 4 + 5 MiniMarket
 
-**Estado:** `test-secuencial.ps1` (32 pasos) + `evidencia_collection.json` (BLOQUES A, B-Auth, B, C, D, V, E).
+**Estado:** `test-secuencial.ps1` (40 pasos) + `evidencia_collection.json` (BLOQUES A, B-Auth, B, D, V, E, F, C).
 
 ## Requisitos previos
 
 1. Iniciar la aplicación:
    ```powershell
-   cd Exp2_S4_lisbeth_bilbao_Grupo19
+   cd Exp2_S5_Lisbeth_bilbao_Grupo_19
    .\mvnw.cmd spring-boot:run
    ```
 2. Esperar `Started MinimarketApplication` en consola.
@@ -21,13 +21,13 @@
 
 ---
 
-## Script automatizado (32 pasos)
+## Script automatizado (40 pasos)
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File test-secuencial.ps1
 ```
 
-**Resultado esperado:** `Pasaron: 32 / 32 | Fallaron: 0`
+**Resultado esperado:** `Pasaron: 40 / 40 | Fallaron: 0`
 
 | Rango | Bloque | Contenido |
 |-------|--------|-----------|
@@ -36,6 +36,7 @@ powershell -ExecutionPolicy Bypass -File test-secuencial.ps1
 | 25–27 | V      | Validaciones DTO → HTTP 400 |
 | 28–31 | E      | Ventas S4: stock OK, total, sin stock 409, usuario 409 |
 | 32    | GAP    | CSP sin `unsafe-inline` |
+| 33–40 | F      | Carrito e Inventario S5: stock, relaciones, Entrada/Salida |
 
 ---
 

@@ -5,6 +5,7 @@ import com.minimarket.entity.Rol;
 import com.minimarket.entity.Usuario;
 import com.minimarket.security.constants.SecurityRoles;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.DisplayName;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
@@ -20,7 +21,8 @@ class UsuarioMapperTest {
     private UsuarioMapper mapper;
 
     @Test
-    void toResponse_mapeaUsuarioConRoles() {
+    @DisplayName("GIVEN Default Context WHEN To Response THEN Mapea Usuario Con Roles")
+    void givenDefaultContext_whenToResponse_thenMapeaUsuarioConRoles() {
         Rol rol = new Rol();
         rol.setId(1L);
         rol.setNombre(SecurityRoles.CLIENTE);
@@ -45,7 +47,8 @@ class UsuarioMapperTest {
     }
 
     @Test
-    void toResponse_sinRoles_retornaListaVacia() {
+    @DisplayName("GIVEN Sin Roles WHEN To Response THEN Retorna Lista Vacia")
+    void givenSinRoles_whenToResponse_thenRetornaListaVacia() {
         Usuario usuario = new Usuario();
         usuario.setId(2L);
         usuario.setUsername("sin-roles");
@@ -54,12 +57,14 @@ class UsuarioMapperTest {
     }
 
     @Test
-    void toResponse_null_retornaNull() {
+    @DisplayName("GIVEN Null WHEN To Response THEN Retorna Null")
+    void givenNull_whenToResponse_thenRetornaNull() {
         assertThat(mapper.toResponse(null)).isNull();
     }
 
     @Test
-    void toResponseList_mapeaLista() {
+    @DisplayName("GIVEN Default Context WHEN To Response List THEN Mapea Lista")
+    void givenDefaultContext_whenToResponseList_thenMapeaLista() {
         Usuario usuario = new Usuario();
         usuario.setId(1L);
         usuario.setUsername("cliente1");
@@ -68,12 +73,14 @@ class UsuarioMapperTest {
     }
 
     @Test
-    void toResponseList_null_retornaNull() {
+    @DisplayName("GIVEN Null WHEN To Response List THEN Retorna Null")
+    void givenNull_whenToResponseList_thenRetornaNull() {
         assertThat(mapper.toResponseList(null)).isNull();
     }
 
     @Test
-    void toEntity_mapeaDto() {
+    @DisplayName("GIVEN Default Context WHEN To Entity THEN Mapea Dto")
+    void givenDefaultContext_whenToEntity_thenMapeaDto() {
         UsuarioRequestDTO dto = new UsuarioRequestDTO();
         dto.setId(3L);
         dto.setUsername("nuevo");
@@ -92,12 +99,14 @@ class UsuarioMapperTest {
     }
 
     @Test
-    void toEntity_null_retornaNull() {
+    @DisplayName("GIVEN Null WHEN To Entity THEN Retorna Null")
+    void givenNull_whenToEntity_thenRetornaNull() {
         assertThat(mapper.toEntity(null)).isNull();
     }
 
     @Test
-    void rolesToDto_null_retornaListaVacia() {
+    @DisplayName("GIVEN Null WHEN Roles To Dto THEN Retorna Lista Vacia")
+    void givenNull_whenRolesToDto_thenRetornaListaVacia() {
         assertThat(mapper.rolesToDto(null)).isEmpty();
     }
 }

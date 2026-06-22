@@ -13,6 +13,7 @@ import com.minimarket.security.util.JwtUtil;
 import com.minimarket.util.InputSanitizer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -77,7 +78,8 @@ class AuthServiceTest {
     }
 
     @Test
-    void register_usuarioDuplicado_lanzaExcepcion() {
+    @DisplayName("GIVEN Usuario Duplicado WHEN Register THEN Lanza Excepcion")
+    void givenUsuarioDuplicado_whenRegister_thenLanzaExcepcion() {
         RegisterRequest request = new RegisterRequest();
         request.setUsername("cliente1");
         request.setPassword("test1234");
@@ -94,7 +96,8 @@ class AuthServiceTest {
     }
 
     @Test
-    void register_rolClienteNoConfigurado_lanzaExcepcion() {
+    @DisplayName("GIVEN Rol Cliente No Configurado WHEN Register THEN Lanza Excepcion")
+    void givenRolClienteNoConfigurado_whenRegister_thenLanzaExcepcion() {
         RegisterRequest request = new RegisterRequest();
         request.setUsername("nuevo1");
         request.setPassword("test1234");
@@ -112,7 +115,8 @@ class AuthServiceTest {
     }
 
     @Test
-    void register_usuarioNuevo_emiteParDeTokens() {
+    @DisplayName("GIVEN Usuario Nuevo WHEN Register THEN Emite Par De Tokens")
+    void givenUsuarioNuevo_whenRegister_thenEmiteParDeTokens() {
         RegisterRequest request = new RegisterRequest();
         request.setUsername("nuevo1");
         request.setPassword("test1234");
@@ -146,7 +150,8 @@ class AuthServiceTest {
     }
 
     @Test
-    void refreshAccessToken_tokenValido_emiteNuevoPar() {
+    @DisplayName("GIVEN Token Valido WHEN Refresh Access Token THEN Emite Nuevo Par")
+    void givenTokenValido_whenRefreshAccessToken_thenEmiteNuevoPar() {
         RefreshToken stored = new RefreshToken();
         Usuario usuario = new Usuario();
         usuario.setUsername("cliente1");
@@ -166,7 +171,8 @@ class AuthServiceTest {
     }
 
     @Test
-    void logout_tokenValido_revocaRefresh() {
+    @DisplayName("GIVEN Token Valido WHEN Logout THEN Revoca Refresh")
+    void givenTokenValido_whenLogout_thenRevocaRefresh() {
         RefreshToken stored = new RefreshToken();
         Usuario usuario = new Usuario();
         usuario.setUsername("cliente1");
@@ -180,7 +186,8 @@ class AuthServiceTest {
     }
 
     @Test
-    void logout_tokenInvalido_propagaExcepcion() {
+    @DisplayName("GIVEN Token Invalido WHEN Logout THEN Propaga Excepcion")
+    void givenTokenInvalido_whenLogout_thenPropagaExcepcion() {
         when(refreshTokenService.verifyRefreshToken("bad"))
                 .thenThrow(new InvalidRefreshTokenException("inválido"));
 

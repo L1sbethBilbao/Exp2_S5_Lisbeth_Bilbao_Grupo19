@@ -4,6 +4,7 @@ import com.minimarket.entity.Producto;
 import com.minimarket.repository.ProductoRepository;
 import com.minimarket.util.InputSanitizer;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -30,7 +31,8 @@ class ProductoServiceImplTest {
     private ProductoServiceImpl productoService;
 
     @Test
-    void findAll_retornaListaSanitizada() {
+    @DisplayName("GIVEN Default Context WHEN Find All THEN Retorna Lista Sanitizada")
+    void givenDefaultContext_whenFindAll_thenRetornaListaSanitizada() {
         Producto producto = new Producto();
         producto.setNombre("Arroz");
         producto.setDescripcion("1 kg");
@@ -41,7 +43,8 @@ class ProductoServiceImplTest {
     }
 
     @Test
-    void findById_existe_retornaProductoSanitizado() {
+    @DisplayName("GIVEN Existe WHEN Find By Id THEN Retorna Producto Sanitizado")
+    void givenExiste_whenFindById_thenRetornaProductoSanitizado() {
         Producto producto = new Producto();
         producto.setNombre("Aceite");
         producto.setDescripcion("900 ml");
@@ -52,14 +55,16 @@ class ProductoServiceImplTest {
     }
 
     @Test
-    void findById_noExiste_retornaNull() {
+    @DisplayName("GIVEN No Existe WHEN Find By Id THEN Retorna Null")
+    void givenNoExiste_whenFindById_thenRetornaNull() {
         when(productoRepository.findById(99L)).thenReturn(Optional.empty());
 
         assertThat(productoService.findById(99L)).isNull();
     }
 
     @Test
-    void save_sanitizaEntradaYSalida() {
+    @DisplayName("GIVEN Default Context WHEN Save THEN Sanitiza Entrada Y Salida")
+    void givenDefaultContext_whenSave_thenSanitizaEntradaYSalida() {
         Producto producto = new Producto();
         producto.setNombre("Pan");
         producto.setDescripcion("Integral");
@@ -70,14 +75,16 @@ class ProductoServiceImplTest {
     }
 
     @Test
-    void deleteById_invocaRepositorio() {
+    @DisplayName("GIVEN Default Context WHEN Delete By Id THEN Invoca Repositorio")
+    void givenDefaultContext_whenDeleteById_thenInvocaRepositorio() {
         productoService.deleteById(3L);
 
         verify(productoRepository).deleteById(3L);
     }
 
     @Test
-    void findByCategoriaId_retornaProductosSanitizados() {
+    @DisplayName("GIVEN Default Context WHEN Find By Categoria Id THEN Retorna Productos Sanitizados")
+    void givenDefaultContext_whenFindByCategoriaId_thenRetornaProductosSanitizados() {
         Producto producto = new Producto();
         producto.setNombre("Leche");
         producto.setDescripcion("Entera");

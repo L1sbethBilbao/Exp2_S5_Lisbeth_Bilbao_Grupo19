@@ -3,6 +3,7 @@ package com.minimarket.security.config;
 import com.minimarket.repository.UsuarioRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.DisplayName;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -39,7 +40,8 @@ class ConfigSpringSecurityTest {
     }
 
     @Test
-    void publicEndpoint_incluyeHeadersOwasp() throws Exception {
+    @DisplayName("GIVEN Default Context WHEN Public Endpoint THEN Incluye Headers Owasp")
+    void givenDefaultContext_whenPublicEndpoint_thenIncluyeHeadersOwasp() throws Exception {
         mockMvc.perform(get("/public/hola"))
                 .andExpect(status().isOk())
                 .andExpect(header().string("Content-Security-Policy",
@@ -49,27 +51,31 @@ class ConfigSpringSecurityTest {
     }
 
     @Test
-    void productosSinToken_retorna200() throws Exception {
+    @DisplayName("GIVEN Default Context WHEN Productos Sin Token THEN Retorna200")
+    void givenDefaultContext_whenProductosSinToken_thenRetorna200() throws Exception {
         mockMvc.perform(get("/api/productos"))
                 .andExpect(status().isOk());
     }
 
     @Test
     @WithMockUser(roles = "CLIENTE")
-    void inventarioConCliente_retorna403() throws Exception {
+    @DisplayName("GIVEN Default Context WHEN Inventario Con Cliente THEN Retorna403")
+    void givenDefaultContext_whenInventarioConCliente_thenRetorna403() throws Exception {
         mockMvc.perform(get("/api/inventario"))
                 .andExpect(status().isForbidden());
     }
 
     @Test
     @WithMockUser(roles = "GERENTE")
-    void usuariosConGerente_retorna200() throws Exception {
+    @DisplayName("GIVEN Default Context WHEN Usuarios Con Gerente THEN Retorna200")
+    void givenDefaultContext_whenUsuariosConGerente_thenRetorna200() throws Exception {
         mockMvc.perform(get("/api/usuarios"))
                 .andExpect(status().isOk());
     }
 
     @Test
-    void loginCredencialesInvalidas_retorna401() throws Exception {
+    @DisplayName("GIVEN Default Context WHEN Login Credenciales Invalidas THEN Retorna401")
+    void givenDefaultContext_whenLoginCredencialesInvalidas_thenRetorna401() throws Exception {
         mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"username\":\"cliente1\",\"password\":\"wrong\"}"))
@@ -77,7 +83,8 @@ class ConfigSpringSecurityTest {
     }
 
     @Test
-    void loginSqlInjection_retorna401() throws Exception {
+    @DisplayName("GIVEN Default Context WHEN Login Sql Injection THEN Retorna401")
+    void givenDefaultContext_whenLoginSqlInjection_thenRetorna401() throws Exception {
         mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"username\":\"' OR '1'='1'--\",\"password\":\"x\"}"))
@@ -86,7 +93,8 @@ class ConfigSpringSecurityTest {
 
     @Test
     @WithMockUser(roles = "EMPLEADO")
-    void crearProductoConXss_sanitizaDescripcion() throws Exception {
+    @DisplayName("GIVEN Default Context WHEN Crear Producto Con Xss THEN Sanitiza Descripcion")
+    void givenDefaultContext_whenCrearProductoConXss_thenSanitizaDescripcion() throws Exception {
         String payload = """
                 {
                   "nombre": "Producto XSS",

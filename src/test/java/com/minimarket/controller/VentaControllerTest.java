@@ -7,6 +7,7 @@ import com.minimarket.entity.Venta;
 import com.minimarket.mapper.VentaMapper;
 import com.minimarket.service.VentaService;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -31,7 +32,8 @@ class VentaControllerTest {
     private VentaController ventaController;
 
     @Test
-    void listarVentas_retornaListaMapeada() {
+    @DisplayName("GIVEN Default Context WHEN Listar Ventas THEN Retorna Lista Mapeada")
+    void givenDefaultContext_whenListarVentas_thenRetornaListaMapeada() {
         List<Venta> ventas = List.of(new Venta());
         List<VentaResponseDTO> dtos = List.of(new VentaResponseDTO());
         when(ventaService.findAll()).thenReturn(ventas);
@@ -41,7 +43,8 @@ class VentaControllerTest {
     }
 
     @Test
-    void obtenerVentaPorId_existe_retornaDto() {
+    @DisplayName("GIVEN Existe WHEN Obtener Venta Por Id THEN Retorna Dto")
+    void givenExiste_whenObtenerVentaPorId_thenRetornaDto() {
         Venta venta = new Venta();
         VentaResponseDTO dto = new VentaResponseDTO();
         when(ventaService.findById(1L)).thenReturn(venta);
@@ -51,14 +54,16 @@ class VentaControllerTest {
     }
 
     @Test
-    void obtenerVentaPorId_noExiste_retornaNull() {
+    @DisplayName("GIVEN No Existe WHEN Obtener Venta Por Id THEN Retorna Null")
+    void givenNoExiste_whenObtenerVentaPorId_thenRetornaNull() {
         when(ventaService.findById(99L)).thenReturn(null);
 
         assertThat(ventaController.obtenerVentaPorId(99L)).isNull();
     }
 
     @Test
-    void registrarVenta_retornaDto() {
+    @DisplayName("GIVEN Default Context WHEN Registrar Venta THEN Retorna Dto")
+    void givenDefaultContext_whenRegistrarVenta_thenRetornaDto() {
         VentaRegistroDTO request = new VentaRegistroDTO();
         Venta venta = new Venta();
         VentaResponseDTO dto = new VentaResponseDTO();
@@ -70,7 +75,8 @@ class VentaControllerTest {
     }
 
     @Test
-    void guardarVenta_retornaDto() {
+    @DisplayName("GIVEN Default Context WHEN Guardar Venta THEN Retorna Dto")
+    void givenDefaultContext_whenGuardarVenta_thenRetornaDto() {
         VentaRequestDTO request = new VentaRequestDTO();
         Venta entity = new Venta();
         Venta saved = new Venta();

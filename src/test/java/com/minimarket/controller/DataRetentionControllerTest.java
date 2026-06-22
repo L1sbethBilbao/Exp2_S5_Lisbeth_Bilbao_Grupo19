@@ -2,6 +2,7 @@ package com.minimarket.controller;
 
 import com.minimarket.security.retention.DataRetentionService;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -24,7 +25,8 @@ class DataRetentionControllerTest {
     private DataRetentionController dataRetentionController;
 
     @Test
-    void runRetention_retornaResumen() {
+    @DisplayName("GIVEN Default Context WHEN Run Retention THEN Retorna Resumen")
+    void givenDefaultContext_whenRunRetention_thenRetornaResumen() {
         when(dataRetentionService.anonymizeInactiveUsers()).thenReturn(3);
 
         ResponseEntity<Map<String, Object>> response = dataRetentionController.runRetention();

@@ -5,6 +5,7 @@ import com.minimarket.entity.Usuario;
 import com.minimarket.repository.UsuarioRepository;
 import com.minimarket.security.constants.SecurityRoles;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -36,7 +37,8 @@ class DataRetentionServiceTest {
     private DataRetentionService dataRetentionService;
 
     @Test
-    void runScheduledRetention_deshabilitado_noAnonimiza() {
+    @DisplayName("GIVEN Deshabilitado WHEN Run Scheduled Retention THEN No Anonimiza")
+    void givenDeshabilitado_whenRunScheduledRetention_thenNoAnonimiza() {
         when(properties.isEnabled()).thenReturn(false);
 
         dataRetentionService.runScheduledRetention();
@@ -45,7 +47,8 @@ class DataRetentionServiceTest {
     }
 
     @Test
-    void runScheduledRetention_habilitado_ejecutaAnonimizacion() {
+    @DisplayName("GIVEN Habilitado WHEN Run Scheduled Retention THEN Ejecuta Anonimizacion")
+    void givenHabilitado_whenRunScheduledRetention_thenEjecutaAnonimizacion() {
         when(properties.isEnabled()).thenReturn(true);
         when(properties.getInactiveDays()).thenReturn(90);
         when(usuarioRepository.findByAnonymizedFalseAndRetentionExcludedFalseAndLastLoginAtBefore(any()))
@@ -57,7 +60,8 @@ class DataRetentionServiceTest {
     }
 
     @Test
-    void anonymizeInactiveUsers_sinCandidatos_retornaCero() {
+    @DisplayName("GIVEN Sin Candidatos WHEN Anonymize Inactive Users THEN Retorna Cero")
+    void givenSinCandidatos_whenAnonymizeInactiveUsers_thenRetornaCero() {
         when(properties.getInactiveDays()).thenReturn(90);
         when(usuarioRepository.findByAnonymizedFalseAndRetentionExcludedFalseAndLastLoginAtBefore(any()))
                 .thenReturn(List.of());
@@ -66,7 +70,8 @@ class DataRetentionServiceTest {
     }
 
     @Test
-    void anonymizeInactiveUsers_anonimizaUsuariosInactivos() {
+    @DisplayName("GIVEN Default Context WHEN Anonymize Inactive Users THEN Anonimiza Usuarios Inactivos")
+    void givenDefaultContext_whenAnonymizeInactiveUsers_thenAnonimizaUsuariosInactivos() {
         Rol cliente = new Rol();
         cliente.setNombre(SecurityRoles.CLIENTE);
 

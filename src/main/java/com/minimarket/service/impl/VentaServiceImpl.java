@@ -6,6 +6,7 @@ import com.minimarket.entity.DetalleVenta;
 import com.minimarket.entity.Producto;
 import com.minimarket.entity.Usuario;
 import com.minimarket.entity.Venta;
+import com.minimarket.constants.BusinessErrorMessages;
 import com.minimarket.exception.StockInsuficienteException;
 import com.minimarket.repository.ProductoRepository;
 import com.minimarket.repository.VentaRepository;
@@ -58,7 +59,8 @@ public class VentaServiceImpl implements VentaService {
     @Transactional
     public Venta registrarVenta(VentaRegistroDTO dto) {
         Usuario usuario = usuarioService.findById(dto.getUsuarioId())
-                .orElseThrow(() -> new IllegalArgumentException("Usuario no encontrado: " + dto.getUsuarioId()));
+                .orElseThrow(() -> new IllegalArgumentException(
+                        String.format(BusinessErrorMessages.USUARIO_NO_ENCONTRADO, dto.getUsuarioId())));
 
         usuarioService.validarDatosCompletos(usuario);
         usuarioService.validarPuedeRegistrarVenta(usuario);
@@ -67,7 +69,8 @@ public class VentaServiceImpl implements VentaService {
         for (VentaItemDTO item : dto.getItems()) {
             validarStockDisponible(item.getProductoId(), item.getCantidad());
             Producto producto = productoRepository.findById(item.getProductoId())
-                    .orElseThrow(() -> new IllegalArgumentException("Producto no encontrado: " + item.getProductoId()));
+                    .orElseThrow(() -> new IllegalArgumentException(
+                            String.format(BusinessErrorMessages.PRODUCTO_NO_ENCONTRADO, item.getProductoId())));
 
             DetalleVenta detalle = new DetalleVenta();
             detalle.setProducto(producto);
@@ -102,11 +105,12 @@ public class VentaServiceImpl implements VentaService {
     @Override
     public void validarStockDisponible(Long productoId, int cantidad) {
         Producto producto = productoRepository.findById(productoId)
-                .orElseThrow(() -> new IllegalArgumentException("Producto no encontrado: " + productoId));
+                .orElseThrow(() -> new IllegalArgumentException(
+                        String.format(BusinessErrorMessages.PRODUCTO_NO_ENCONTRADO, productoId)));
         if (producto.getStock() == null || producto.getStock() < cantidad) {
             throw new StockInsuficienteException(
-                    "Stock insuficiente para producto " + producto.getNombre()
-                            + ": disponible=" + producto.getStock() + ", solicitado=" + cantidad);
+                    String.format(BusinessErrorMessages.STOCK_INSUFICIENTE,
+                            producto.getNombre(), producto.getStock(), cantidad));
         }
     }
 }

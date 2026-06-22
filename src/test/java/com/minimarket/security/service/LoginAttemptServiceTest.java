@@ -5,6 +5,7 @@ import com.minimarket.repository.UsuarioRepository;
 import com.minimarket.security.config.LoginAttemptProperties;
 import com.minimarket.security.exception.AccountLockedException;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
@@ -31,7 +32,8 @@ class LoginAttemptServiceTest {
     private LoginAttemptService loginAttemptService;
 
     @Test
-    void checkNotBlocked_usuarioInexistente_noHaceNada() {
+    @DisplayName("GIVEN Usuario Inexistente WHEN Check Not Blocked THEN No Hace Nada")
+    void givenUsuarioInexistente_whenCheckNotBlocked_thenNoHaceNada() {
         when(usuarioRepository.findByUsername("desconocido")).thenReturn(Optional.empty());
 
         loginAttemptService.checkNotBlocked("desconocido");
@@ -40,7 +42,8 @@ class LoginAttemptServiceTest {
     }
 
     @Test
-    void checkNotBlocked_cuentaDesbloqueada_noLanzaExcepcion() {
+    @DisplayName("GIVEN Cuenta Desbloqueada WHEN Check Not Blocked THEN No Lanza Excepcion")
+    void givenCuentaDesbloqueada_whenCheckNotBlocked_thenNoLanzaExcepcion() {
         Usuario usuario = new Usuario();
         usuario.setUsername("cliente1");
         usuario.setAccountLocked(false);
@@ -52,7 +55,8 @@ class LoginAttemptServiceTest {
     }
 
     @Test
-    void checkNotBlocked_cuentaBloqueada_lanzaExcepcion() {
+    @DisplayName("GIVEN Cuenta Bloqueada WHEN Check Not Blocked THEN Lanza Excepcion")
+    void givenCuentaBloqueada_whenCheckNotBlocked_thenLanzaExcepcion() {
         Usuario usuario = new Usuario();
         usuario.setUsername("cliente1");
         usuario.setAccountLocked(true);
@@ -64,7 +68,8 @@ class LoginAttemptServiceTest {
     }
 
     @Test
-    void checkNotBlocked_cuentaBloqueadaSinFecha_lanzaExcepcion() {
+    @DisplayName("GIVEN Cuenta Bloqueada Sin Fecha WHEN Check Not Blocked THEN Lanza Excepcion")
+    void givenCuentaBloqueadaSinFecha_whenCheckNotBlocked_thenLanzaExcepcion() {
         Usuario usuario = new Usuario();
         usuario.setUsername("cliente1");
         usuario.setAccountLocked(true);
@@ -78,7 +83,8 @@ class LoginAttemptServiceTest {
     }
 
     @Test
-    void checkNotBlocked_bloqueoExpirado_desbloqueaCuenta() {
+    @DisplayName("GIVEN Bloqueo Expirado WHEN Check Not Blocked THEN Desbloquea Cuenta")
+    void givenBloqueoExpirado_whenCheckNotBlocked_thenDesbloqueaCuenta() {
         Usuario usuario = new Usuario();
         usuario.setUsername("cliente1");
         usuario.setAccountLocked(true);
@@ -96,7 +102,8 @@ class LoginAttemptServiceTest {
     }
 
     @Test
-    void loginFailed_usuarioInexistente_noGuarda() {
+    @DisplayName("GIVEN Usuario Inexistente WHEN Login Failed THEN No Guarda")
+    void givenUsuarioInexistente_whenLoginFailed_thenNoGuarda() {
         when(usuarioRepository.findByUsername("desconocido")).thenReturn(Optional.empty());
 
         loginAttemptService.loginFailed("desconocido");
@@ -105,7 +112,8 @@ class LoginAttemptServiceTest {
     }
 
     @Test
-    void loginFailed_bajoMaxIntentos_incrementaContador() {
+    @DisplayName("GIVEN Bajo Max Intentos WHEN Login Failed THEN Incrementa Contador")
+    void givenBajoMaxIntentos_whenLoginFailed_thenIncrementaContador() {
         Usuario usuario = new Usuario();
         usuario.setUsername("cliente1");
         usuario.setFailedLoginAttempts(1);
@@ -121,7 +129,8 @@ class LoginAttemptServiceTest {
     }
 
     @Test
-    void loginFailed_alcanzaMaxIntentos_bloqueaCuenta() {
+    @DisplayName("GIVEN Alcanza Max Intentos WHEN Login Failed THEN Bloquea Cuenta")
+    void givenAlcanzaMaxIntentos_whenLoginFailed_thenBloqueaCuenta() {
         Usuario usuario = new Usuario();
         usuario.setUsername("cliente1");
         usuario.setFailedLoginAttempts(4);
@@ -139,7 +148,8 @@ class LoginAttemptServiceTest {
     }
 
     @Test
-    void loginSucceeded_reiniciaContadores() {
+    @DisplayName("GIVEN Default Context WHEN Login Succeeded THEN Reinicia Contadores")
+    void givenDefaultContext_whenLoginSucceeded_thenReiniciaContadores() {
         Usuario usuario = new Usuario();
         usuario.setUsername("cliente1");
         usuario.setFailedLoginAttempts(3);
@@ -157,7 +167,8 @@ class LoginAttemptServiceTest {
     }
 
     @Test
-    void loginSucceeded_usuarioInexistente_noGuarda() {
+    @DisplayName("GIVEN Usuario Inexistente WHEN Login Succeeded THEN No Guarda")
+    void givenUsuarioInexistente_whenLoginSucceeded_thenNoGuarda() {
         when(usuarioRepository.findByUsername("desconocido")).thenReturn(Optional.empty());
 
         loginAttemptService.loginSucceeded("desconocido");

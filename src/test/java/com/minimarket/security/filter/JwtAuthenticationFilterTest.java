@@ -9,6 +9,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -54,7 +55,8 @@ class JwtAuthenticationFilterTest {
     }
 
     @Test
-    void sinAuthorizationHeader_continuaCadena() throws Exception {
+    @DisplayName("GIVEN Default Context WHEN Sin Authorization Header THEN Continua Cadena")
+    void givenDefaultContext_whenSinAuthorizationHeader_thenContinuaCadena() throws Exception {
         when(request.getHeader("Authorization")).thenReturn(null);
 
         filter.doFilter(request, response, filterChain);
@@ -65,7 +67,8 @@ class JwtAuthenticationFilterTest {
     }
 
     @Test
-    void authorizationMalFormado_continuaCadena() throws Exception {
+    @DisplayName("GIVEN Default Context WHEN Authorization Mal Formado THEN Continua Cadena")
+    void givenDefaultContext_whenAuthorizationMalFormado_thenContinuaCadena() throws Exception {
         when(request.getHeader("Authorization")).thenReturn("Basic abc");
         when(request.getRequestURI()).thenReturn("/api/usuarios");
         when(suspiciousActivityService.clientIp(request)).thenReturn("127.0.0.1");
@@ -77,7 +80,8 @@ class JwtAuthenticationFilterTest {
     }
 
     @Test
-    void jwtInvalido_registraActividadSospechosa() throws Exception {
+    @DisplayName("GIVEN Default Context WHEN Jwt Invalido THEN Registra Actividad Sospechosa")
+    void givenDefaultContext_whenJwtInvalido_thenRegistraActividadSospechosa() throws Exception {
         JwtException ex = new JwtException("token inválido");
         when(request.getHeader("Authorization")).thenReturn("Bearer bad-token");
         when(request.getRequestURI()).thenReturn("/api/usuarios");
@@ -92,7 +96,8 @@ class JwtAuthenticationFilterTest {
     }
 
     @Test
-    void tokenNoEsAccess_registraActividadSospechosa() throws Exception {
+    @DisplayName("GIVEN Default Context WHEN Token No Es Access THEN Registra Actividad Sospechosa")
+    void givenDefaultContext_whenTokenNoEsAccess_thenRegistraActividadSospechosa() throws Exception {
         when(request.getHeader("Authorization")).thenReturn("Bearer refresh-token");
         when(jwtUtil.extractUsername("refresh-token")).thenReturn("cliente1");
         when(jwtUtil.isAccessToken("refresh-token")).thenReturn(false);
@@ -107,7 +112,8 @@ class JwtAuthenticationFilterTest {
     }
 
     @Test
-    void tokenAccessInvalido_noAutentica() throws Exception {
+    @DisplayName("GIVEN Default Context WHEN Token Access Invalido THEN No Autentica")
+    void givenDefaultContext_whenTokenAccessInvalido_thenNoAutentica() throws Exception {
         UserDetails userDetails = User.builder()
                 .username("cliente1")
                 .password("hash")
@@ -128,7 +134,8 @@ class JwtAuthenticationFilterTest {
     }
 
     @Test
-    void tokenAccessValido_autenticaUsuario() throws Exception {
+    @DisplayName("GIVEN Default Context WHEN Token Access Valido THEN Autentica Usuario")
+    void givenDefaultContext_whenTokenAccessValido_thenAutenticaUsuario() throws Exception {
         UserDetails userDetails = User.builder()
                 .username("cliente1")
                 .password("hash")
@@ -148,7 +155,8 @@ class JwtAuthenticationFilterTest {
     }
 
     @Test
-    void yaAutenticado_noSobrescribeContexto() throws Exception {
+    @DisplayName("GIVEN Default Context WHEN Ya Autenticado THEN No Sobrescribe Contexto")
+    void givenDefaultContext_whenYaAutenticado_thenNoSobrescribeContexto() throws Exception {
         UsernamePasswordAuthenticationToken existing = new UsernamePasswordAuthenticationToken(
                 "existente", null, List.of(new SimpleGrantedAuthority("ROLE_CLIENTE")));
         SecurityContextHolder.getContext().setAuthentication(existing);

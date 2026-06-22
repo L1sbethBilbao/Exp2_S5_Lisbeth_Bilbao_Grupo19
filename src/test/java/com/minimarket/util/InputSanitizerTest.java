@@ -2,6 +2,7 @@ package com.minimarket.util;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.DisplayName;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -15,7 +16,8 @@ class InputSanitizerTest {
     }
 
     @Test
-    void sanitize_removesScriptTag() {
+    @DisplayName("GIVEN Default Context WHEN Sanitize THEN Removes Script Tag")
+    void givenDefaultContext_whenSanitize_thenRemovesScriptTag() {
         String dirty = "Bueno <script>alert('xss')</script> bueno";
         String clean = inputSanitizer.sanitize(dirty);
 
@@ -24,12 +26,14 @@ class InputSanitizerTest {
     }
 
     @Test
-    void sanitize_null_retornaNull() {
+    @DisplayName("GIVEN Null WHEN Sanitize THEN Retorna Null")
+    void givenNull_whenSanitize_thenRetornaNull() {
         assertThat(inputSanitizer.sanitize(null)).isNull();
     }
 
     @Test
-    void sanitizeStrict_removesAllHtml() {
+    @DisplayName("GIVEN Default Context WHEN Sanitize Strict THEN Removes All Html")
+    void givenDefaultContext_whenSanitizeStrict_thenRemovesAllHtml() {
         String dirty = "<b>negrita</b> texto";
         String clean = inputSanitizer.sanitizeStrict(dirty);
 
@@ -38,7 +42,8 @@ class InputSanitizerTest {
     }
 
     @Test
-    void sanitizeStrict_null_retornaNull() {
+    @DisplayName("GIVEN Null WHEN Sanitize Strict THEN Retorna Null")
+    void givenNull_whenSanitizeStrict_thenRetornaNull() {
         assertThat(inputSanitizer.sanitizeStrict(null)).isNull();
     }
 }

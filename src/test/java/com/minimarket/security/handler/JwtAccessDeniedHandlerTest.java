@@ -3,6 +3,7 @@ package com.minimarket.security.handler;
 import com.minimarket.security.monitor.SuspiciousActivityService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -35,7 +36,8 @@ class JwtAccessDeniedHandlerTest {
     }
 
     @Test
-    void handle_usuarioAutenticado_responde403ConJson() throws Exception {
+    @DisplayName("GIVEN Usuario Autenticado WHEN Handle THEN Responde403 Con Json")
+    void givenUsuarioAutenticado_whenHandle_thenResponde403ConJson() throws Exception {
         SecurityContextHolder.getContext().setAuthentication(
                 new UsernamePasswordAuthenticationToken(
                         "gerente1", "n/a", List.of(new SimpleGrantedAuthority("ROLE_GERENTE"))));
@@ -55,7 +57,8 @@ class JwtAccessDeniedHandlerTest {
     }
 
     @Test
-    void handle_sinAutenticacion_responde403ConJson() throws Exception {
+    @DisplayName("GIVEN Sin Autenticacion WHEN Handle THEN Responde403 Con Json")
+    void givenSinAutenticacion_whenHandle_thenResponde403ConJson() throws Exception {
         MockHttpServletRequest request = new MockHttpServletRequest("DELETE", "/api/usuarios/1");
         MockHttpServletResponse response = new MockHttpServletResponse();
         when(suspiciousActivityService.clientIp(request)).thenReturn("10.0.0.1");

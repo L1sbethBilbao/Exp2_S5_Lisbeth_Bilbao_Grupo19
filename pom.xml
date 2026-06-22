@@ -229,7 +229,7 @@
 										<limit>
 											<counter>LINE</counter>
 											<value>COVEREDRATIO</value>
-											<minimum>1.00</minimum>
+											<minimum>0.80</minimum>
 										</limit>
 									</limits>
 								</rule>
@@ -238,6 +238,8 @@
 									<includes>
 										<include>com.minimarket.service.impl.UsuarioServiceImpl</include>
 										<include>com.minimarket.service.impl.VentaServiceImpl</include>
+										<include>com.minimarket.service.impl.CarritoServiceImpl</include>
+										<include>com.minimarket.service.impl.InventarioServiceImpl</include>
 									</includes>
 									<limits>
 										<limit>

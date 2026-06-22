@@ -3,6 +3,7 @@ package com.minimarket.security.listener;
 import com.minimarket.entity.Usuario;
 import com.minimarket.repository.UsuarioRepository;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
@@ -30,7 +31,8 @@ class AuthenticationSuccessListenerTest {
     private AuthenticationSuccessListener listener;
 
     @Test
-    void onApplicationEvent_usernameNull_noHaceNada() {
+    @DisplayName("GIVEN Username Null WHEN On Application Event THEN No Hace Nada")
+    void givenUsernameNull_whenOnApplicationEvent_thenNoHaceNada() {
         Authentication auth = mock(Authentication.class);
         when(auth.getName()).thenReturn(null);
         AuthenticationSuccessEvent event = new AuthenticationSuccessEvent(auth);
@@ -41,7 +43,8 @@ class AuthenticationSuccessListenerTest {
     }
 
     @Test
-    void onApplicationEvent_usernameBlank_noHaceNada() {
+    @DisplayName("GIVEN Username Blank WHEN On Application Event THEN No Hace Nada")
+    void givenUsernameBlank_whenOnApplicationEvent_thenNoHaceNada() {
         Authentication auth = new UsernamePasswordAuthenticationToken("  ", "pass");
         AuthenticationSuccessEvent event = new AuthenticationSuccessEvent(auth);
 
@@ -51,7 +54,8 @@ class AuthenticationSuccessListenerTest {
     }
 
     @Test
-    void onApplicationEvent_usuarioNoExiste_noGuarda() {
+    @DisplayName("GIVEN Usuario No Existe WHEN On Application Event THEN No Guarda")
+    void givenUsuarioNoExiste_whenOnApplicationEvent_thenNoGuarda() {
         Authentication auth = new UsernamePasswordAuthenticationToken(
                 "desconocido", "pass", List.of(new SimpleGrantedAuthority("ROLE_CLIENTE")));
         AuthenticationSuccessEvent event = new AuthenticationSuccessEvent(auth);
@@ -63,7 +67,8 @@ class AuthenticationSuccessListenerTest {
     }
 
     @Test
-    void onApplicationEvent_usuarioExiste_reiniciaIntentosYDesbloquea() {
+    @DisplayName("GIVEN Usuario Existe WHEN On Application Event THEN Reinicia Intentos Y Desbloquea")
+    void givenUsuarioExiste_whenOnApplicationEvent_thenReiniciaIntentosYDesbloquea() {
         Usuario usuario = new Usuario();
         usuario.setUsername("cliente1");
         usuario.setFailedLoginAttempts(5);

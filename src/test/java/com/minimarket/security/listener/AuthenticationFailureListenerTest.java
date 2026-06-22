@@ -5,6 +5,7 @@ import com.minimarket.repository.UsuarioRepository;
 import com.minimarket.security.config.LoginAttemptProperties;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
@@ -42,7 +43,8 @@ class AuthenticationFailureListenerTest {
     }
 
     @Test
-    void onApplicationEvent_usernameNull_noHaceNada() {
+    @DisplayName("GIVEN Username Null WHEN On Application Event THEN No Hace Nada")
+    void givenUsernameNull_whenOnApplicationEvent_thenNoHaceNada() {
         Authentication auth = mock(Authentication.class);
         when(auth.getName()).thenReturn(null);
         AuthenticationFailureBadCredentialsEvent event =
@@ -54,7 +56,8 @@ class AuthenticationFailureListenerTest {
     }
 
     @Test
-    void onApplicationEvent_usernameBlank_noHaceNada() {
+    @DisplayName("GIVEN Username Blank WHEN On Application Event THEN No Hace Nada")
+    void givenUsernameBlank_whenOnApplicationEvent_thenNoHaceNada() {
         Authentication auth = new UsernamePasswordAuthenticationToken("   ", "wrong");
         AuthenticationFailureBadCredentialsEvent event =
                 new AuthenticationFailureBadCredentialsEvent(auth, new BadCredentialsException("bad"));
@@ -65,7 +68,8 @@ class AuthenticationFailureListenerTest {
     }
 
     @Test
-    void onApplicationEvent_usuarioNoExiste_noGuarda() {
+    @DisplayName("GIVEN Usuario No Existe WHEN On Application Event THEN No Guarda")
+    void givenUsuarioNoExiste_whenOnApplicationEvent_thenNoGuarda() {
         Authentication auth = new UsernamePasswordAuthenticationToken("desconocido", "wrong");
         AuthenticationFailureBadCredentialsEvent event =
                 new AuthenticationFailureBadCredentialsEvent(auth, new BadCredentialsException("bad"));
@@ -77,7 +81,8 @@ class AuthenticationFailureListenerTest {
     }
 
     @Test
-    void onApplicationEvent_bajoMaxIntentos_incrementaContador() {
+    @DisplayName("GIVEN Bajo Max Intentos WHEN On Application Event THEN Incrementa Contador")
+    void givenBajoMaxIntentos_whenOnApplicationEvent_thenIncrementaContador() {
         Usuario usuario = new Usuario();
         usuario.setUsername("cliente1");
         usuario.setFailedLoginAttempts(1);
@@ -96,7 +101,8 @@ class AuthenticationFailureListenerTest {
     }
 
     @Test
-    void onApplicationEvent_alcanzaMaxIntentos_bloqueaCuenta() {
+    @DisplayName("GIVEN Alcanza Max Intentos WHEN On Application Event THEN Bloquea Cuenta")
+    void givenAlcanzaMaxIntentos_whenOnApplicationEvent_thenBloqueaCuenta() {
         Usuario usuario = new Usuario();
         usuario.setUsername("cliente1");
         usuario.setFailedLoginAttempts(2);

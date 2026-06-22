@@ -40,7 +40,7 @@ function Try-StatusBody([scriptblock]$fn) {
     }
 }
 
-Write-Host "=== Prueba secuencial MiniMarket Semana 3 + 4 ===" -ForegroundColor Cyan
+Write-Host "=== Prueba secuencial MiniMarket Semana 3 + 4 + 5 ===" -ForegroundColor Cyan
 
 $s = (Invoke-WebRequest -Uri "$base/public/hola" -UseBasicParsing).StatusCode
 Log 1 "Public - Hola" $s "200"
@@ -182,6 +182,41 @@ Log 31 "Venta usuario inexistente (409)" $s "409"
 $s = (Invoke-WebRequest -Uri "$base/public/hola" -UseBasicParsing).Headers["Content-Security-Policy"]
 $hasUnsafe = if ($s -match "unsafe-inline") { 500 } else { 200 }
 Log 32 "CSP sin unsafe-inline" $hasUnsafe "200"
+
+Write-Host "`n--- BLOQUE F: Carrito e Inventario Semana 5 ---" -ForegroundColor Yellow
+$tG = Get-Token "gerente1" "gerente123"
+$usuariosJson = (Invoke-WebRequest -Uri "$base/api/usuarios" -Headers (AuthHeader $tG) -UseBasicParsing).Content | ConvertFrom-Json
+$clienteId = ($usuariosJson | Where-Object { $_.username -eq "cliente1" } | Select-Object -First 1).id
+$empleadoId = ($usuariosJson | Where-Object { $_.username -eq "empleado1" } | Select-Object -First 1).id
+$seedProd = Invoke-RestMethod -Uri "$base/api/productos/1" -Method GET
+$prodId = $seedProd.id
+
+$tC = Get-Token "cliente1" "cliente123"
+$carOkBody = "{`"usuario`":{`"id`":$clienteId},`"producto`":{`"id`":$prodId},`"cantidad`":1}"
+$s = Try-Status { Invoke-RestMethod -Uri "$base/api/carrito" -Method POST -Headers (AuthHeader $tC) -ContentType "application/json" -Body $carOkBody -ErrorAction Stop }
+Log 33 "Carrito stock OK" $s "200"
+
+$s = Try-Status { Invoke-RestMethod -Uri "$base/api/carrito" -Method POST -Headers (AuthHeader $tC) -ContentType "application/json" -Body "{`"usuario`":{`"id`":$clienteId},`"producto`":{`"id`":$prodId},`"cantidad`":999999}" -ErrorAction Stop }
+Log 34 "Carrito sin stock (409)" $s "409"
+
+$s = Try-Status { Invoke-RestMethod -Uri "$base/api/carrito" -Method POST -Headers (AuthHeader $tC) -ContentType "application/json" -Body "{`"usuario`":{`"id`":$clienteId},`"producto`":{`"id`":99999},`"cantidad`":1}" -ErrorAction Stop }
+Log 35 "Carrito producto inexistente (409)" $s "409"
+
+$tE = Get-Token "empleado1" "empleado123"
+$s = Try-Status { Invoke-RestMethod -Uri "$base/api/inventario" -Method POST -Headers (AuthHeader $tE) -ContentType "application/json" -Body "{`"producto`":{`"id`":$prodId},`"cantidad`":5,`"tipoMovimiento`":`"Entrada`",`"fechaMovimiento`":`"2026-06-01T12:00:00.000Z`"}" -ErrorAction Stop }
+Log 36 "Inventario Entrada (200)" $s "200"
+
+$s = Try-Status { Invoke-RestMethod -Uri "$base/api/inventario" -Method POST -Headers (AuthHeader $tE) -ContentType "application/json" -Body "{`"producto`":{`"id`":$prodId},`"cantidad`":1,`"tipoMovimiento`":`"Salida`",`"fechaMovimiento`":`"2026-06-01T12:30:00.000Z`"}" -ErrorAction Stop }
+Log 37 "Inventario Salida OK (200)" $s "200"
+
+$s = Try-Status { Invoke-RestMethod -Uri "$base/api/inventario" -Method POST -Headers (AuthHeader $tE) -ContentType "application/json" -Body "{`"producto`":{`"id`":$prodId},`"cantidad`":1,`"tipoMovimiento`":`"Ajuste`",`"fechaMovimiento`":`"2026-06-01T12:00:00.000Z`"}" -ErrorAction Stop }
+Log 38 "Inventario tipo invalido (409)" $s "409"
+
+$s = Try-Status { Invoke-RestMethod -Uri "$base/api/inventario" -Method POST -Headers (AuthHeader $tE) -ContentType "application/json" -Body "{`"producto`":{`"id`":$prodId},`"cantidad`":999999,`"tipoMovimiento`":`"Salida`",`"fechaMovimiento`":`"2026-06-01T12:00:00.000Z`"}" -ErrorAction Stop }
+Log 39 "Inventario Salida sin stock (409)" $s "409"
+
+$s = Try-Status { Invoke-RestMethod -Uri "$base/api/inventario" -Method POST -Headers (AuthHeader $tE) -ContentType "application/json" -Body "{`"producto`":{`"id`":$prodId},`"cantidad`":5}" -ErrorAction Stop }
+Log 40 "Inventario sin tipoMovimiento (400)" $s "400"
 
 Write-Host "`n=== RESUMEN ===" -ForegroundColor Cyan
 $results | Format-Table -AutoSize

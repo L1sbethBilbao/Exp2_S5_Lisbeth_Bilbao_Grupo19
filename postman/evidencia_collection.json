@@ -1,8 +1,8 @@
 ﻿{
     "info":  {
                  "_postman_id":  "minimarket-evidencia-2026",
-                 "name":  "MiniMarket Plus - Evidencia Entrega Semana 4",
-                 "description":  "Coleccion evidencia Semana 3 + 4 — seguridad y pruebas unitarias.\n\nUsuarios demo:\n- cliente1 / cliente123\n- empleado1 / empleado123\n- gerente1 / gerente123\n\nRequisito: aplicacion en http://localhost:8080\n\nBLOQUE A: Core RBAC/JWT\nBLOQUE B-Auth: Refresh tokens\nBLOQUE B: GAP 005-012\nBLOQUE C: Anti brute force (AL FINAL)\nBLOQUE D: XSS / SQLi / CSRF\nBLOQUE V: Validaciones DTO → 400\nBLOQUE E: Ventas Semana 4 (stock, total, reglas)",
+                 "name":  "MiniMarket Plus - Evidencia Entrega Semana 4 + 5",
+                 "description":  "Coleccion evidencia Semana 3 + 4 + 5 — seguridad, pruebas unitarias, Carrito e Inventario.\n\nUsuarios demo:\n- cliente1 / cliente123\n- empleado1 / empleado123\n- gerente1 / gerente123\n\nRequisito: aplicacion en http://localhost:8080\n\nBLOQUE A: Core RBAC/JWT\nBLOQUE B-Auth: Refresh tokens\nBLOQUE B: GAP 005-012\nBLOQUE D: XSS / SQLi / CSRF\nBLOQUE V: Validaciones DTO → 400\nBLOQUE E: Ventas Semana 4 (stock, total, reglas)\nBLOQUE F: Carrito e Inventario Semana 5\nBLOQUE C: Anti brute force (EJECUTAR AL FINAL)",
                  "schema":  "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
              },
     "variable":  [
@@ -552,7 +552,12 @@
                                                         "listen":  "test",
                                                         "script":  {
                                                                        "exec":  [
-                                                                                    "pm.test(\u0027Status 200\u0027, function () { pm.response.to.have.status(200); });"
+                                                                                    "pm.test(\u0027Status 200\u0027, function () { pm.response.to.have.status(200); });",
+                                                                                    "pm.test(\u0027Usuario y producto asociados\u0027, function () {",
+                                                                                    "  var json = pm.response.json();",
+                                                                                    "  pm.expect(json.usuario.id).to.eql(Number(pm.collectionVariables.get(\u0027clienteId\u0027)));",
+                                                                                    "  pm.expect(json.producto.id).to.eql(Number(pm.collectionVariables.get(\u0027productoId\u0027)));",
+                                                                                    "});"
                                                                                 ],
                                                                        "type":  "text/javascript"
                                                                    }
@@ -1226,6 +1231,39 @@
                                                                    }
                                                     }
                                                 ]
+                                  },
+                                  {
+                                      "name":  "V04 - Inventario sin tipoMovimiento (400)",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{tokenEmpleado}}"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"producto\": { \"id\": {{productoId}} },\n  \"cantidad\": 5\n}"
+                                                               },
+                                                      "url":  "{{baseUrl}}/api/inventario"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 400\u0027, function () { pm.response.to.have.status(400); });",
+                                                                                    "pm.test(\u0027Detalle validacion tipoMovimiento\u0027, function () { pm.expect(pm.response.json().detalles).to.have.property(\u0027tipoMovimiento\u0027); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
                                   }
                               ]
                  },
@@ -1378,6 +1416,390 @@
                               ]
                  },
                  {
+                     "name":  "BLOQUE F - Carrito e Inventario Semana 5",
+                     "description":  "Reglas de negocio S5: stock en carrito, usuario/producto asociados, movimientos Entrada/Salida.\nEjecutar despues de BLOQUE A (tokens) o incluir F00a-F00e.",
+                     "item":  [
+                                  {
+                                      "name":  "F00a - Login GERENTE",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"username\": \"gerente1\",\n  \"password\": \"gerente123\"\n}"
+                                                               },
+                                                      "url":  "{{baseUrl}}/api/auth/login"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 200\u0027, function () { pm.response.to.have.status(200); });",
+                                                                                    "var j=pm.response.json(); pm.collectionVariables.set(\u0027tokenGerente\u0027, j.accessToken || j.token);"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "F00b - Resolver clienteId y empleadoId",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{tokenGerente}}"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{baseUrl}}/api/usuarios"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 200\u0027, function () { pm.response.to.have.status(200); });",
+                                                                                    "var users = pm.response.json();",
+                                                                                    "var cliente = users.find(function(u){ return u.username === \u0027cliente1\u0027; });",
+                                                                                    "var empleado = users.find(function(u){ return u.username === \u0027empleado1\u0027; });",
+                                                                                    "pm.collectionVariables.set(\u0027clienteId\u0027, cliente.id);",
+                                                                                    "pm.collectionVariables.set(\u0027empleadoId\u0027, empleado.id);"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "F00c - Login CLIENTE",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"username\": \"cliente1\",\n  \"password\": \"cliente123\"\n}"
+                                                               },
+                                                      "url":  "{{baseUrl}}/api/auth/login"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 200\u0027, function () { pm.response.to.have.status(200); });",
+                                                                                    "var j=pm.response.json(); pm.collectionVariables.set(\u0027tokenCliente\u0027, j.accessToken || j.token);"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "F00d - Login EMPLEADO",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"username\": \"empleado1\",\n  \"password\": \"empleado123\"\n}"
+                                                               },
+                                                      "url":  "{{baseUrl}}/api/auth/login"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 200\u0027, function () { pm.response.to.have.status(200); });",
+                                                                                    "var j=pm.response.json(); pm.collectionVariables.set(\u0027tokenEmpleado\u0027, j.accessToken || j.token);"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "F00e - Resolver productoId y stock",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{baseUrl}}/api/productos/1"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 200\u0027, function () { pm.response.to.have.status(200); });",
+                                                                                    "var p = pm.response.json();",
+                                                                                    "pm.collectionVariables.set(\u0027productoId\u0027, p.id);",
+                                                                                    "pm.collectionVariables.set(\u0027productoStock\u0027, p.stock);"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "F01 - Carrito con stock OK (200)",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{tokenCliente}}"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"usuario\": { \"id\": {{clienteId}} },\n  \"producto\": { \"id\": {{productoId}} },\n  \"cantidad\": 1\n}"
+                                                               },
+                                                      "url":  "{{baseUrl}}/api/carrito"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 200\u0027, function () { pm.response.to.have.status(200); });",
+                                                                                    "pm.test(\u0027Usuario correcto en carrito\u0027, function () {",
+                                                                                    "  pm.expect(pm.response.json().usuario.id).to.eql(Number(pm.collectionVariables.get(\u0027clienteId\u0027)));",
+                                                                                    "});",
+                                                                                    "pm.test(\u0027Producto correcto en carrito\u0027, function () {",
+                                                                                    "  pm.expect(pm.response.json().producto.id).to.eql(Number(pm.collectionVariables.get(\u0027productoId\u0027)));",
+                                                                                    "});"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "F02 - Carrito sin stock suficiente (409)",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{tokenCliente}}"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"usuario\": { \"id\": {{clienteId}} },\n  \"producto\": { \"id\": {{productoId}} },\n  \"cantidad\": 999999\n}"
+                                                               },
+                                                      "url":  "{{baseUrl}}/api/carrito"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 409 stock insuficiente\u0027, function () { pm.response.to.have.status(409); });",
+                                                                                    "pm.test(\u0027Mensaje error stock\u0027, function () { pm.expect(pm.response.json().error).to.include(\u0027Stock\u0027); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "F03 - Carrito producto inexistente (409)",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{tokenCliente}}"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"usuario\": { \"id\": {{clienteId}} },\n  \"producto\": { \"id\": 99999 },\n  \"cantidad\": 1\n}"
+                                                               },
+                                                      "url":  "{{baseUrl}}/api/carrito"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 409 producto no encontrado\u0027, function () { pm.response.to.have.status(409); });",
+                                                                                    "pm.test(\u0027Mensaje error producto\u0027, function () { pm.expect(pm.response.json().error).to.include(\u0027Producto\u0027); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "F04 - Inventario Entrada (200)",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{tokenEmpleado}}"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"producto\": { \"id\": {{productoId}} },\n  \"cantidad\": 5,\n  \"tipoMovimiento\": \"Entrada\",\n  \"fechaMovimiento\": \"2026-06-01T12:00:00.000Z\"\n}"
+                                                               },
+                                                      "url":  "{{baseUrl}}/api/inventario"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 200\u0027, function () { pm.response.to.have.status(200); });",
+                                                                                    "pm.test(\u0027Producto asociado correcto\u0027, function () {",
+                                                                                    "  pm.expect(pm.response.json().producto.id).to.eql(Number(pm.collectionVariables.get(\u0027productoId\u0027)));",
+                                                                                    "});"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "F05 - Inventario Salida OK (200)",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{tokenEmpleado}}"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"producto\": { \"id\": {{productoId}} },\n  \"cantidad\": 1,\n  \"tipoMovimiento\": \"Salida\",\n  \"fechaMovimiento\": \"2026-06-01T12:30:00.000Z\"\n}"
+                                                               },
+                                                      "url":  "{{baseUrl}}/api/inventario"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 200\u0027, function () { pm.response.to.have.status(200); });",
+                                                                                    "pm.test(\u0027Tipo movimiento Salida\u0027, function () { pm.expect(pm.response.json().tipoMovimiento).to.eql(\u0027Salida\u0027); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "F06 - Inventario tipo invalido (409)",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{tokenEmpleado}}"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"producto\": { \"id\": {{productoId}} },\n  \"cantidad\": 1,\n  \"tipoMovimiento\": \"Ajuste\",\n  \"fechaMovimiento\": \"2026-06-01T12:00:00.000Z\"\n}"
+                                                               },
+                                                      "url":  "{{baseUrl}}/api/inventario"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 409 tipo invalido\u0027, function () { pm.response.to.have.status(409); });",
+                                                                                    "pm.test(\u0027Mensaje tipo movimiento\u0027, function () { pm.expect(pm.response.json().error).to.include(\u0027Entrada\u0027); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "F07 - Inventario Salida sin stock (409)",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{tokenEmpleado}}"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"producto\": { \"id\": {{productoId}} },\n  \"cantidad\": 999999,\n  \"tipoMovimiento\": \"Salida\",\n  \"fechaMovimiento\": \"2026-06-01T12:00:00.000Z\"\n}"
+                                                               },
+                                                      "url":  "{{baseUrl}}/api/inventario"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 409 stock insuficiente\u0027, function () { pm.response.to.have.status(409); });",
+                                                                                    "pm.test(\u0027Mensaje error stock\u0027, function () { pm.expect(pm.response.json().error).to.include(\u0027Stock\u0027); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  }
+                              ]
+                 },
+                 {
                      "name":  "BLOQUE C - Seguridad avanzada (EJECUTAR AL FINAL)",
                      "description":  "ADVERTENCIA: bloquea cliente_brute_test por 15 min en BD.\nEjecutar AL FINAL. C00 registra el usuario de prueba primero.",
                      "item":  [
@@ -1503,7 +1925,7 @@
                                                 ]
                                   },
                                   {
-                                      "name":  "C01d - Brute force intento 4 (401)",
+                                      "name":  "C01d - Brute force intento 4 (401 o 429)",
                                       "request":  {
                                                       "method":  "POST",
                                                       "header":  [
@@ -1523,7 +1945,7 @@
                                                         "listen":  "test",
                                                         "script":  {
                                                                        "exec":  [
-                                                                                    "pm.test(\u0027Status 401\u0027, function () { pm.response.to.have.status(401); });"
+                                                                                    "pm.test(\u0027Status 401 o 429\u0027, function () { pm.expect(pm.response.code).to.be.oneOf([401, 429]); });"
                                                                                 ],
                                                                        "type":  "text/javascript"
                                                                    }
@@ -1531,7 +1953,7 @@
                                                 ]
                                   },
                                   {
-                                      "name":  "C01e - Brute force intento 5 (401)",
+                                      "name":  "C01e - Brute force intento 5 (401 o 429)",
                                       "request":  {
                                                       "method":  "POST",
                                                       "header":  [
@@ -1551,7 +1973,7 @@
                                                         "listen":  "test",
                                                         "script":  {
                                                                        "exec":  [
-                                                                                    "pm.test(\u0027Status 401\u0027, function () { pm.response.to.have.status(401); });"
+                                                                                    "pm.test(\u0027Status 401 o 429\u0027, function () { pm.expect(pm.response.code).to.be.oneOf([401, 429]); });"
                                                                                 ],
                                                                        "type":  "text/javascript"
                                                                    }

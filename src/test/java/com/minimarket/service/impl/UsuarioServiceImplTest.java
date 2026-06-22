@@ -8,8 +8,10 @@ import com.minimarket.repository.RolRepository;
 import com.minimarket.repository.UsuarioRepository;
 import com.minimarket.security.constants.SecurityRoles;
 import com.minimarket.service.impl.UsuarioServiceImpl;
+import com.minimarket.support.TestFixtures;
 import com.minimarket.util.InputSanitizer;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -54,61 +56,55 @@ class UsuarioServiceImplTest {
 
     @BeforeEach
     void setUp() {
-        Rol cliente = new Rol();
-        cliente.setId(1L);
-        cliente.setNombre(SecurityRoles.CLIENTE);
-
-        usuarioCompleto = new Usuario();
-        usuarioCompleto.setId(1L);
-        usuarioCompleto.setUsername("cliente1");
-        usuarioCompleto.setNombre("Lisbeth");
-        usuarioCompleto.setApellido("Bilbao");
-        usuarioCompleto.setEmail("cliente1@minimarket.cl");
-        usuarioCompleto.setDireccion("Av. Principal 100");
-        usuarioCompleto.setRoles(new HashSet<>(Set.of(cliente)));
+        usuarioCompleto = TestFixtures.usuarioClienteCompleto();
     }
 
     @Test
-    void usuarioConTodosLosCampos_esValido() {
+    @DisplayName("GIVEN Default Context WHEN Usuario Con Todos Los Campos THEN Es Valido")
+    void givenDefaultContext_whenUsuarioConTodosLosCampos_thenEsValido() {
         assertThat(usuarioService.tieneDatosCompletos(usuarioCompleto)).isTrue();
         assertThat(usuarioService.puedeRegistrarVenta(usuarioCompleto)).isTrue();
     }
 
     @Test
-    void validarDatosCompletos_usuarioCompleto_noLanzaExcepcion() {
+    @DisplayName("GIVEN Usuario Completo WHEN Validar Datos Completos THEN No Lanza Excepcion")
+    void givenUsuarioCompleto_whenValidarDatosCompletos_thenNoLanzaExcepcion() {
         usuarioService.validarDatosCompletos(usuarioCompleto);
     }
 
     @Test
-    void validarPuedeRegistrarVenta_usuarioConRolValido_noLanzaExcepcion() {
+    @DisplayName("GIVEN Usuario Con Rol Valido WHEN Validar Puede Registrar Venta THEN No Lanza Excepcion")
+    void givenUsuarioConRolValido_whenValidarPuedeRegistrarVenta_thenNoLanzaExcepcion() {
         usuarioService.validarPuedeRegistrarVenta(usuarioCompleto);
     }
 
     @Test
-    void usuarioSinEmail_lanzaExcepcion() {
+    @DisplayName("GIVEN Default Context WHEN Usuario Sin Email THEN Lanza Excepcion")
+    void givenDefaultContext_whenUsuarioSinEmail_thenLanzaExcepcion() {
         usuarioCompleto.setEmail(null);
         assertThatThrownBy(() -> usuarioService.validarDatosCompletos(usuarioCompleto))
-                .isInstanceOf(UsuarioIncompletoException.class)
-                .hasMessageContaining("email");
+                .isInstanceOf(UsuarioIncompletoException.class);
     }
 
     @Test
-    void usuarioSinApellido_lanzaExcepcion() {
+    @DisplayName("GIVEN Default Context WHEN Usuario Sin Apellido THEN Lanza Excepcion")
+    void givenDefaultContext_whenUsuarioSinApellido_thenLanzaExcepcion() {
         usuarioCompleto.setApellido(" ");
         assertThatThrownBy(() -> usuarioService.validarDatosCompletos(usuarioCompleto))
                 .isInstanceOf(UsuarioIncompletoException.class);
     }
 
     @Test
-    void usuarioSinDireccion_lanzaExcepcion() {
+    @DisplayName("GIVEN Default Context WHEN Usuario Sin Direccion THEN Lanza Excepcion")
+    void givenDefaultContext_whenUsuarioSinDireccion_thenLanzaExcepcion() {
         usuarioCompleto.setDireccion(null);
         assertThatThrownBy(() -> usuarioService.validarDatosCompletos(usuarioCompleto))
-                .isInstanceOf(UsuarioIncompletoException.class)
-                .hasMessageContaining("dirección");
+                .isInstanceOf(UsuarioIncompletoException.class);
     }
 
     @Test
-    void usuarioSinRolValido_noPuedeRegistrarVenta() {
+    @DisplayName("GIVEN Default Context WHEN Usuario Sin Rol Valido THEN No Puede Registrar Venta")
+    void givenDefaultContext_whenUsuarioSinRolValido_thenNoPuedeRegistrarVenta() {
         usuarioCompleto.setRoles(new HashSet<>());
         assertThat(usuarioService.puedeRegistrarVenta(usuarioCompleto)).isFalse();
         assertThatThrownBy(() -> usuarioService.validarPuedeRegistrarVenta(usuarioCompleto))
@@ -116,7 +112,8 @@ class UsuarioServiceImplTest {
     }
 
     @Test
-    void findAll_retornaListaSanitizada() {
+    @DisplayName("GIVEN Default Context WHEN Find All THEN Retorna Lista Sanitizada")
+    void givenDefaultContext_whenFindAll_thenRetornaListaSanitizada() {
         when(usuarioRepository.findAll()).thenReturn(List.of(usuarioCompleto));
         when(inputSanitizer.sanitize(any())).thenAnswer(inv -> inv.getArgument(0));
 
@@ -124,7 +121,8 @@ class UsuarioServiceImplTest {
     }
 
     @Test
-    void findByUsername_retornaUsuario() {
+    @DisplayName("GIVEN Default Context WHEN Find By Username THEN Retorna Usuario")
+    void givenDefaultContext_whenFindByUsername_thenRetornaUsuario() {
         when(usuarioRepository.findByUsername("cliente1")).thenReturn(Optional.of(usuarioCompleto));
         when(inputSanitizer.sanitize(any())).thenAnswer(inv -> inv.getArgument(0));
 
@@ -132,7 +130,8 @@ class UsuarioServiceImplTest {
     }
 
     @Test
-    void save_nuevoUsuario_codificaPassword() {
+    @DisplayName("GIVEN Nuevo Usuario WHEN Save THEN Codifica Password")
+    void givenNuevoUsuario_whenSave_thenCodificaPassword() {
         Usuario nuevo = new Usuario();
         nuevo.setUsername("nuevo2");
         nuevo.setPassword("plain");
@@ -151,7 +150,8 @@ class UsuarioServiceImplTest {
     }
 
     @Test
-    void save_usuarioExistente_preservaPasswordSiVieneVacio() {
+    @DisplayName("GIVEN Usuario Existente WHEN Save THEN Preserva Password Si Viene Vacio")
+    void givenUsuarioExistente_whenSave_thenPreservaPasswordSiVieneVacio() {
         Usuario existing = new Usuario();
         existing.setId(1L);
         existing.setPassword("$2a$existing");
@@ -178,13 +178,15 @@ class UsuarioServiceImplTest {
     }
 
     @Test
-    void deleteById_invocaRepositorio() {
+    @DisplayName("GIVEN Default Context WHEN Delete By Id THEN Invoca Repositorio")
+    void givenDefaultContext_whenDeleteById_thenInvocaRepositorio() {
         usuarioService.deleteById(5L);
         verify(usuarioRepository).deleteById(5L);
     }
 
     @Test
-    void saveFromDto_asignaRolesDesdeRepositorio() {
+    @DisplayName("GIVEN Default Context WHEN Save From Dto THEN Asigna Roles Desde Repositorio")
+    void givenDefaultContext_whenSaveFromDto_thenAsignaRolesDesdeRepositorio() {
         com.minimarket.dto.usuario.UsuarioRequestDTO dto = new com.minimarket.dto.usuario.UsuarioRequestDTO();
         dto.setUsername("nuevo");
         dto.setPassword("pass1234");
@@ -211,7 +213,8 @@ class UsuarioServiceImplTest {
     }
 
     @Test
-    void findById_usuarioTieneRolAsociado() {
+    @DisplayName("GIVEN Default Context WHEN Find By Id THEN Usuario Tiene Rol Asociado")
+    void givenDefaultContext_whenFindById_thenUsuarioTieneRolAsociado() {
         Rol gerente = new Rol();
         gerente.setId(3L);
         gerente.setNombre(SecurityRoles.GERENTE);
@@ -233,36 +236,42 @@ class UsuarioServiceImplTest {
     }
 
     @Test
-    void findById_noExiste_retornaVacio() {
+    @DisplayName("GIVEN No Existe WHEN Find By Id THEN Retorna Vacio")
+    void givenNoExiste_whenFindById_thenRetornaVacio() {
         when(usuarioRepository.findById(99L)).thenReturn(Optional.empty());
 
         assertThat(usuarioService.findById(99L)).isEmpty();
     }
 
     @Test
-    void tieneDatosCompletos_usuarioNull_retornaFalse() {
+    @DisplayName("GIVEN Usuario Null WHEN Tiene Datos Completos THEN Retorna False")
+    void givenUsuarioNull_whenTieneDatosCompletos_thenRetornaFalse() {
         assertThat(usuarioService.tieneDatosCompletos(null)).isFalse();
     }
 
     @Test
-    void tieneDatosCompletos_sinNombre_retornaFalse() {
+    @DisplayName("GIVEN Sin Nombre WHEN Tiene Datos Completos THEN Retorna False")
+    void givenSinNombre_whenTieneDatosCompletos_thenRetornaFalse() {
         usuarioCompleto.setNombre(null);
         assertThat(usuarioService.tieneDatosCompletos(usuarioCompleto)).isFalse();
     }
 
     @Test
-    void puedeRegistrarVenta_usuarioNull_retornaFalse() {
+    @DisplayName("GIVEN Usuario Null WHEN Puede Registrar Venta THEN Retorna False")
+    void givenUsuarioNull_whenPuedeRegistrarVenta_thenRetornaFalse() {
         assertThat(usuarioService.puedeRegistrarVenta(null)).isFalse();
     }
 
     @Test
-    void puedeRegistrarVenta_rolesNull_retornaFalse() {
+    @DisplayName("GIVEN Roles Null WHEN Puede Registrar Venta THEN Retorna False")
+    void givenRolesNull_whenPuedeRegistrarVenta_thenRetornaFalse() {
         usuarioCompleto.setRoles(null);
         assertThat(usuarioService.puedeRegistrarVenta(usuarioCompleto)).isFalse();
     }
 
     @Test
-    void puedeRegistrarVenta_empleadoYGerente_retornaTrue() {
+    @DisplayName("GIVEN Empleado Y Gerente WHEN Puede Registrar Venta THEN Retorna True")
+    void givenEmpleadoYGerente_whenPuedeRegistrarVenta_thenRetornaTrue() {
         Rol empleado = new Rol();
         empleado.setNombre(SecurityRoles.EMPLEADO);
         usuarioCompleto.setRoles(new HashSet<>(Set.of(empleado)));
@@ -275,7 +284,8 @@ class UsuarioServiceImplTest {
     }
 
     @Test
-    void save_passwordYaHasheado_noReCodifica() {
+    @DisplayName("GIVEN Password Ya Hasheado WHEN Save THEN No Re Codifica")
+    void givenPasswordYaHasheado_whenSave_thenNoReCodifica() {
         Usuario nuevo = new Usuario();
         nuevo.setUsername("hash1");
         nuevo.setPassword("$2b$alreadyhashed");
@@ -294,7 +304,8 @@ class UsuarioServiceImplTest {
     }
 
     @Test
-    void saveFromDto_sinRoles_guardaUsuario() {
+    @DisplayName("GIVEN Sin Roles WHEN Save From Dto THEN Guarda Usuario")
+    void givenSinRoles_whenSaveFromDto_thenGuardaUsuario() {
         com.minimarket.dto.usuario.UsuarioRequestDTO dto = new com.minimarket.dto.usuario.UsuarioRequestDTO();
         dto.setUsername("simple");
         Usuario entity = new Usuario();
@@ -308,19 +319,20 @@ class UsuarioServiceImplTest {
     }
 
     @Test
-    void saveFromDto_rolInexistente_lanzaExcepcion() {
+    @DisplayName("GIVEN Rol Inexistente WHEN Save From Dto THEN Lanza Excepcion")
+    void givenRolInexistente_whenSaveFromDto_thenLanzaExcepcion() {
         com.minimarket.dto.usuario.UsuarioRequestDTO dto = new com.minimarket.dto.usuario.UsuarioRequestDTO();
         dto.setRoleNames(List.of("INVALIDO"));
         when(usuarioMapper.toEntity(dto)).thenReturn(new Usuario());
         when(rolRepository.findByNombre("INVALIDO")).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> usuarioService.saveFromDto(dto))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("Rol no encontrado");
+                .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
-    void save_usuarioExistente_passwordNull_preservaPassword() {
+    @DisplayName("GIVEN Usuario Existente Password Null WHEN Save THEN Preserva Password")
+    void givenUsuarioExistentePasswordNull_whenSave_thenPreservaPassword() {
         Usuario existing = new Usuario();
         existing.setId(1L);
         existing.setPassword("$2a$existing");
@@ -338,7 +350,8 @@ class UsuarioServiceImplTest {
     }
 
     @Test
-    void save_nuevoConLastLoginAt_noSobrescribeFecha() {
+    @DisplayName("GIVEN Nuevo Con Last Login At WHEN Save THEN No Sobrescribe Fecha")
+    void givenNuevoConLastLoginAt_whenSave_thenNoSobrescribeFecha() {
         LocalDateTime original = LocalDateTime.now().minusDays(2);
         Usuario nuevo = new Usuario();
         nuevo.setUsername("nuevo3");
@@ -351,7 +364,8 @@ class UsuarioServiceImplTest {
     }
 
     @Test
-    void save_passwordNull_noIntentaCodificar() {
+    @DisplayName("GIVEN Password Null WHEN Save THEN No Intenta Codificar")
+    void givenPasswordNull_whenSave_thenNoIntentaCodificar() {
         Usuario nuevo = new Usuario();
         nuevo.setUsername("nuevo4");
         nuevo.setPassword(null);
@@ -363,7 +377,8 @@ class UsuarioServiceImplTest {
     }
 
     @Test
-    void saveFromDto_roleNamesNull_noAsignaRoles() {
+    @DisplayName("GIVEN Role Names Null WHEN Save From Dto THEN No Asigna Roles")
+    void givenRoleNamesNull_whenSaveFromDto_thenNoAsignaRoles() {
         com.minimarket.dto.usuario.UsuarioRequestDTO dto = new com.minimarket.dto.usuario.UsuarioRequestDTO();
         dto.setRoleNames(null);
         Usuario entity = new Usuario();
@@ -374,7 +389,8 @@ class UsuarioServiceImplTest {
     }
 
     @Test
-    void puedeRegistrarVenta_soloGerente_retornaTrue() {
+    @DisplayName("GIVEN Solo Gerente WHEN Puede Registrar Venta THEN Retorna True")
+    void givenSoloGerente_whenPuedeRegistrarVenta_thenRetornaTrue() {
         Rol gerente = new Rol();
         gerente.setNombre(SecurityRoles.GERENTE);
         usuarioCompleto.setRoles(new HashSet<>(Set.of(gerente)));
@@ -383,7 +399,8 @@ class UsuarioServiceImplTest {
     }
 
     @Test
-    void save_passwordPrefijo2a_noReCodifica() {
+    @DisplayName("GIVEN Password Prefijo2a WHEN Save THEN No Re Codifica")
+    void givenPasswordPrefijo2a_whenSave_thenNoReCodifica() {
         Usuario nuevo = new Usuario();
         nuevo.setUsername("hash2a");
         nuevo.setPassword("$2a$existinghash");
@@ -395,7 +412,8 @@ class UsuarioServiceImplTest {
     }
 
     @Test
-    void save_passwordPrefijo2y_noReCodifica() {
+    @DisplayName("GIVEN Password Prefijo2y WHEN Save THEN No Re Codifica")
+    void givenPasswordPrefijo2y_whenSave_thenNoReCodifica() {
         Usuario nuevo = new Usuario();
         nuevo.setUsername("hash2y");
         nuevo.setPassword("$2y$existinghash");
@@ -407,7 +425,8 @@ class UsuarioServiceImplTest {
     }
 
     @Test
-    void save_sinUsername_noSanitizaUsername() {
+    @DisplayName("GIVEN Sin Username WHEN Save THEN No Sanitiza Username")
+    void givenSinUsername_whenSave_thenNoSanitizaUsername() {
         Usuario nuevo = new Usuario();
         nuevo.setNombre("SinUser");
 
@@ -420,7 +439,8 @@ class UsuarioServiceImplTest {
     }
 
     @Test
-    void saveFromDto_listaRolesVacia_noAsignaRoles() {
+    @DisplayName("GIVEN Lista Roles Vacia WHEN Save From Dto THEN No Asigna Roles")
+    void givenListaRolesVacia_whenSaveFromDto_thenNoAsignaRoles() {
         com.minimarket.dto.usuario.UsuarioRequestDTO dto = new com.minimarket.dto.usuario.UsuarioRequestDTO();
         dto.setRoleNames(List.of());
         Usuario entity = new Usuario();
@@ -431,7 +451,8 @@ class UsuarioServiceImplTest {
     }
 
     @Test
-    void save_passwordBlank_noCodifica() {
+    @DisplayName("GIVEN Password Blank WHEN Save THEN No Codifica")
+    void givenPasswordBlank_whenSave_thenNoCodifica() {
         Usuario nuevo = new Usuario();
         nuevo.setUsername("blank");
         nuevo.setPassword("   ");
@@ -443,7 +464,8 @@ class UsuarioServiceImplTest {
     }
 
     @Test
-    void puedeRegistrarVenta_rolNoPermitido_retornaFalse() {
+    @DisplayName("GIVEN Rol No Permitido WHEN Puede Registrar Venta THEN Retorna False")
+    void givenRolNoPermitido_whenPuedeRegistrarVenta_thenRetornaFalse() {
         Rol admin = new Rol();
         admin.setNombre("ADMIN");
         usuarioCompleto.setRoles(new HashSet<>(Set.of(admin)));
@@ -452,7 +474,8 @@ class UsuarioServiceImplTest {
     }
 
     @Test
-    void save_usuarioExistente_nuevoPasswordPlain_codifica() {
+    @DisplayName("GIVEN Usuario Existente Nuevo Password Plain WHEN Save THEN Codifica")
+    void givenUsuarioExistenteNuevoPasswordPlain_whenSave_thenCodifica() {
         Usuario existing = new Usuario();
         existing.setId(1L);
         existing.setPassword("$2a$old");

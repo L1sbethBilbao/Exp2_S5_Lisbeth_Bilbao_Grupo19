@@ -6,6 +6,7 @@ import com.minimarket.repository.UsuarioRepository;
 import com.minimarket.security.constants.SecurityRoles;
 import com.minimarket.util.InputSanitizer;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -34,7 +35,8 @@ class UsuarioRolRelacionTest {
     private UsuarioServiceImpl usuarioService;
 
     @Test
-    void findByNombreRol_usuarioTieneRolAsociado() {
+    @DisplayName("GIVEN Default Context WHEN Find By Nombre Rol THEN Usuario Tiene Rol Asociado")
+    void givenDefaultContext_whenFindByNombreRol_thenUsuarioTieneRolAsociado() {
         Rol gerente = new Rol();
         gerente.setId(3L);
         gerente.setNombre(SecurityRoles.GERENTE);
@@ -52,7 +54,8 @@ class UsuarioRolRelacionTest {
     }
 
     @Test
-    void ventaUsuario_relacionBidireccional() {
+    @DisplayName("GIVEN Default Context WHEN Venta Usuario THEN Relacion Bidireccional")
+    void givenDefaultContext_whenVentaUsuario_thenRelacionBidireccional() {
         Rol cliente = new Rol();
         cliente.setNombre(SecurityRoles.CLIENTE);
         Usuario usuario = new Usuario();

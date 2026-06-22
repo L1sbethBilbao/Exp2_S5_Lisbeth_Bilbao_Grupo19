@@ -6,6 +6,7 @@ import com.minimarket.entity.DetalleVenta;
 import com.minimarket.mapper.DetalleVentaMapper;
 import com.minimarket.service.DetalleVentaService;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -33,7 +34,8 @@ class DetalleVentaControllerTest {
     private DetalleVentaController detalleVentaController;
 
     @Test
-    void listarDetalleVentas_retornaListaMapeada() {
+    @DisplayName("GIVEN Default Context WHEN Listar Detalle Ventas THEN Retorna Lista Mapeada")
+    void givenDefaultContext_whenListarDetalleVentas_thenRetornaListaMapeada() {
         List<DetalleVenta> detalles = List.of(new DetalleVenta());
         List<DetalleVentaResponseDTO> dtos = List.of(new DetalleVentaResponseDTO());
         when(detalleVentaService.findAll()).thenReturn(detalles);
@@ -43,7 +45,8 @@ class DetalleVentaControllerTest {
     }
 
     @Test
-    void obtenerDetalleVentaPorId_existe_retornaOk() {
+    @DisplayName("GIVEN Existe WHEN Obtener Detalle Venta Por Id THEN Retorna Ok")
+    void givenExiste_whenObtenerDetalleVentaPorId_thenRetornaOk() {
         DetalleVenta detalle = new DetalleVenta();
         DetalleVentaResponseDTO dto = new DetalleVentaResponseDTO();
         when(detalleVentaService.findById(1L)).thenReturn(detalle);
@@ -56,7 +59,8 @@ class DetalleVentaControllerTest {
     }
 
     @Test
-    void obtenerDetalleVentaPorId_noExiste_retorna404() {
+    @DisplayName("GIVEN No Existe WHEN Obtener Detalle Venta Por Id THEN Retorna404")
+    void givenNoExiste_whenObtenerDetalleVentaPorId_thenRetorna404() {
         when(detalleVentaService.findById(99L)).thenReturn(null);
 
         ResponseEntity<DetalleVentaResponseDTO> response = detalleVentaController.obtenerDetalleVentaPorId(99L);
@@ -65,7 +69,8 @@ class DetalleVentaControllerTest {
     }
 
     @Test
-    void guardarDetalleVenta_retornaDto() {
+    @DisplayName("GIVEN Default Context WHEN Guardar Detalle Venta THEN Retorna Dto")
+    void givenDefaultContext_whenGuardarDetalleVenta_thenRetornaDto() {
         DetalleVentaRequestDTO request = new DetalleVentaRequestDTO();
         DetalleVenta entity = new DetalleVenta();
         DetalleVenta saved = new DetalleVenta();
@@ -78,7 +83,8 @@ class DetalleVentaControllerTest {
     }
 
     @Test
-    void actualizarDetalleVenta_existe_retornaOk() {
+    @DisplayName("GIVEN Existe WHEN Actualizar Detalle Venta THEN Retorna Ok")
+    void givenExiste_whenActualizarDetalleVenta_thenRetornaOk() {
         DetalleVentaRequestDTO request = new DetalleVentaRequestDTO();
         DetalleVenta saved = new DetalleVenta();
         DetalleVentaResponseDTO dto = new DetalleVentaResponseDTO();
@@ -96,7 +102,8 @@ class DetalleVentaControllerTest {
     }
 
     @Test
-    void actualizarDetalleVenta_noExiste_retorna404() {
+    @DisplayName("GIVEN No Existe WHEN Actualizar Detalle Venta THEN Retorna404")
+    void givenNoExiste_whenActualizarDetalleVenta_thenRetorna404() {
         when(detalleVentaService.findById(99L)).thenReturn(null);
 
         ResponseEntity<DetalleVentaResponseDTO> response =
@@ -106,7 +113,8 @@ class DetalleVentaControllerTest {
     }
 
     @Test
-    void eliminarDetalleVenta_existe_retorna204() {
+    @DisplayName("GIVEN Existe WHEN Eliminar Detalle Venta THEN Retorna204")
+    void givenExiste_whenEliminarDetalleVenta_thenRetorna204() {
         when(detalleVentaService.findById(1L)).thenReturn(new DetalleVenta());
 
         ResponseEntity<Void> response = detalleVentaController.eliminarDetalleVenta(1L);
@@ -116,7 +124,8 @@ class DetalleVentaControllerTest {
     }
 
     @Test
-    void eliminarDetalleVenta_noExiste_retorna404() {
+    @DisplayName("GIVEN No Existe WHEN Eliminar Detalle Venta THEN Retorna404")
+    void givenNoExiste_whenEliminarDetalleVenta_thenRetorna404() {
         when(detalleVentaService.findById(99L)).thenReturn(null);
 
         ResponseEntity<Void> response = detalleVentaController.eliminarDetalleVenta(99L);

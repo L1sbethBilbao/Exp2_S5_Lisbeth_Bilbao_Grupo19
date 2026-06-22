@@ -13,6 +13,7 @@ import com.minimarket.repository.UsuarioRepository;
 import com.minimarket.security.constants.SecurityRoles;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -70,7 +71,8 @@ class DataInitializerTest {
     }
 
     @Test
-    void run_conBaseVacia_creaRolesUsuariosYSemillaCatalogo() {
+    @DisplayName("GIVEN Con Base Vacia WHEN Run THEN Crea Roles Usuarios Y Semilla Catalogo")
+    void givenConBaseVacia_whenRun_thenCreaRolesUsuariosYSemillaCatalogo() {
         stubGuardadoRepositorios();
         stubRolesNuevos();
         when(usuarioRepository.findByUsername(anyString())).thenReturn(Optional.empty());
@@ -85,7 +87,8 @@ class DataInitializerTest {
     }
 
     @Test
-    void run_siYaHayCategorias_noSemillaCatalogo() {
+    @DisplayName("GIVEN Si Ya Hay Categorias WHEN Run THEN No Semilla Catalogo")
+    void givenSiYaHayCategorias_whenRun_thenNoSemillaCatalogo() {
         stubGuardadoRepositorios();
         stubRolesNuevos();
         when(usuarioRepository.findByUsername(anyString())).thenReturn(Optional.empty());
@@ -99,7 +102,8 @@ class DataInitializerTest {
     }
 
     @Test
-    void run_siRolesYaExisten_noLosRecrea() {
+    @DisplayName("GIVEN Si Roles Ya Existen WHEN Run THEN No Los Recrea")
+    void givenSiRolesYaExisten_whenRun_thenNoLosRecrea() {
         when(rolRepository.findByNombre(SecurityRoles.CLIENTE)).thenReturn(Optional.of(rolCliente));
         when(rolRepository.findByNombre(SecurityRoles.EMPLEADO)).thenReturn(Optional.of(rolEmpleado));
         when(rolRepository.findByNombre(SecurityRoles.GERENTE)).thenReturn(Optional.of(rolGerente));
@@ -114,7 +118,8 @@ class DataInitializerTest {
     }
 
     @Test
-    void run_usuarioExistenteConPerfilCompleto_noSobrescribeDatos() {
+    @DisplayName("GIVEN Usuario Existente Con Perfil Completo WHEN Run THEN No Sobrescribe Datos")
+    void givenUsuarioExistenteConPerfilCompleto_whenRun_thenNoSobrescribeDatos() {
         stubRolesNuevos();
         when(rolRepository.save(any(Rol.class))).thenAnswer(inv -> inv.getArgument(0));
 
@@ -136,7 +141,8 @@ class DataInitializerTest {
     }
 
     @Test
-    void run_usuarioExistenteConCamposBlank_completaPerfil() {
+    @DisplayName("GIVEN Usuario Existente Con Campos Blank WHEN Run THEN Completa Perfil")
+    void givenUsuarioExistenteConCamposBlank_whenRun_thenCompletaPerfil() {
         stubRolesNuevos();
         when(rolRepository.save(any(Rol.class))).thenAnswer(inv -> inv.getArgument(0));
 
@@ -163,7 +169,8 @@ class DataInitializerTest {
     }
 
     @Test
-    void run_lanzaExcepcionSiRolNoExisteAlCrearUsuario() {
+    @DisplayName("GIVEN Default Context WHEN Run THEN Lanza Excepcion Si Rol No Existe Al Crear Usuario")
+    void givenDefaultContext_whenRun_thenLanzaExcepcionSiRolNoExisteAlCrearUsuario() {
         when(rolRepository.findByNombre(SecurityRoles.CLIENTE))
                 .thenReturn(Optional.empty(), Optional.empty());
         when(rolRepository.findByNombre(SecurityRoles.EMPLEADO)).thenReturn(Optional.empty());
@@ -176,17 +183,20 @@ class DataInitializerTest {
     }
 
     @Test
-    void capitalizar_valorNull_retornaUsuario() throws Exception {
+    @DisplayName("GIVEN Valor Null WHEN Capitalizar THEN Retorna Usuario")
+    void givenValorNull_whenCapitalizar_thenRetornaUsuario() throws Exception {
         assertThat(invocarCapitalizar(null)).isEqualTo("Usuario");
     }
 
     @Test
-    void capitalizar_valorVacio_retornaUsuario() throws Exception {
+    @DisplayName("GIVEN Valor Vacio WHEN Capitalizar THEN Retorna Usuario")
+    void givenValorVacio_whenCapitalizar_thenRetornaUsuario() throws Exception {
         assertThat(invocarCapitalizar("")).isEqualTo("Usuario");
     }
 
     @Test
-    void capitalizar_valorValido_capitalizaPrimeraLetra() throws Exception {
+    @DisplayName("GIVEN Valor Valido WHEN Capitalizar THEN Capitaliza Primera Letra")
+    void givenValorValido_whenCapitalizar_thenCapitalizaPrimeraLetra() throws Exception {
         assertThat(invocarCapitalizar("cliente")).isEqualTo("Cliente");
     }
 

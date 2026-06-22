@@ -4,6 +4,7 @@ import org.aspectj.lang.ProceedingJoinPoint;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -50,7 +51,8 @@ class AuditAspectTest {
     }
 
     @Test
-    void audit_exito_registraLogExitoso() throws Throwable {
+    @DisplayName("GIVEN Exito WHEN Audit THEN Registra Log Exitoso")
+    void givenExito_whenAudit_thenRegistraLogExitoso() throws Throwable {
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.setRemoteAddr("127.0.0.1");
         request.addHeader("User-Agent", "JUnit");
@@ -71,7 +73,8 @@ class AuditAspectTest {
     }
 
     @Test
-    void audit_error_registraLogFallidoYRelanza() throws Throwable {
+    @DisplayName("GIVEN Error WHEN Audit THEN Registra Log Fallido Y Relanza")
+    void givenError_whenAudit_thenRegistraLogFallidoYRelanza() throws Throwable {
         RuntimeException error = new RuntimeException("fallo");
         when(joinPoint.proceed()).thenThrow(error);
         when(joinPoint.getArgs()).thenReturn(new Object[]{7L});
@@ -84,7 +87,8 @@ class AuditAspectTest {
     }
 
     @Test
-    void audit_sinRequestNiAutenticacion_usaValoresPorDefecto() throws Throwable {
+    @DisplayName("GIVEN Sin Request Ni Autenticacion WHEN Audit THEN Usa Valores Por Defecto")
+    void givenSinRequestNiAutenticacion_whenAudit_thenUsaValoresPorDefecto() throws Throwable {
         when(joinPoint.proceed()).thenReturn("ok");
         when(joinPoint.getArgs()).thenReturn(null);
 
@@ -95,7 +99,8 @@ class AuditAspectTest {
     }
 
     @Test
-    void audit_autenticacionNoAutenticada_usaAnonymous() throws Throwable {
+    @DisplayName("GIVEN Autenticacion No Autenticada WHEN Audit THEN Usa Anonymous")
+    void givenAutenticacionNoAutenticada_whenAudit_thenUsaAnonymous() throws Throwable {
         SecurityContextHolder.getContext().setAuthentication(
                 new UsernamePasswordAuthenticationToken("pendiente", "clave"));
 
@@ -109,7 +114,8 @@ class AuditAspectTest {
     }
 
     @Test
-    void audit_sinLongEnArgs_noAsignaResourceId() throws Throwable {
+    @DisplayName("GIVEN Sin Long En Args WHEN Audit THEN No Asigna Resource Id")
+    void givenSinLongEnArgs_whenAudit_thenNoAsignaResourceId() throws Throwable {
         when(joinPoint.proceed()).thenReturn("ok");
         when(joinPoint.getArgs()).thenReturn(new Object[]{"texto"});
 
